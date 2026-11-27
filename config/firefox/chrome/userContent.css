@@ -1,0 +1,90 @@
+/* gremurin for Firefox — Firefox's own pages (new tab, settings, about:*). */
+
+@-moz-document url-prefix("about:"), url("chrome://browser/content/blanktab.html") {
+  :root {
+    --g-bg0: #121315; --g-bg1: #1c1d21; --g-bg2: #2a2b31; --g-bg3: #33353c;
+    --g-hair: #5a3a28; --g-caramel: #e3c28c; --g-red: #c8172f; --g-silver: #c9ccd3;
+    --g-cream: #fff4e6; --g-muted: #a8a4a6; --g-ink: #0d0d10;
+    --g-orange: #fb9a2c; --g-orange2: #ffc06a; --g-yellow: #ffcf3f; --g-rose: #ff4f6d;
+    --g-font: "Gluten", "Fredoka", sans-serif;
+
+    --newtab-background-color: var(--g-bg1) !important;
+    --newtab-background-color-secondary: var(--g-bg2) !important;
+    --newtab-text-primary-color: var(--g-cream) !important;
+    --newtab-text-secondary-color: var(--g-muted) !important;
+    --newtab-element-hover-color: rgba(255, 207, 63, .14) !important;
+    --newtab-primary-action-background: var(--g-orange) !important;
+    --newtab-border-color: var(--g-hair) !important;
+    --in-content-page-background: var(--g-bg1) !important;
+    --in-content-page-color: var(--g-cream) !important;
+    --in-content-box-background: var(--g-bg2) !important;
+    --in-content-box-border-color: var(--g-hair) !important;
+    --in-content-item-hover: rgba(255, 207, 63, .16) !important;
+    --in-content-item-selected: var(--g-yellow) !important;
+    --in-content-item-selected-text: var(--g-ink) !important;
+    --in-content-primary-button-background: var(--g-orange) !important;
+    --in-content-primary-button-background-hover: var(--g-yellow) !important;
+    --in-content-primary-button-text-color: var(--g-ink) !important;
+    --background-color-canvas: var(--g-bg1) !important;
+    --background-color-box: var(--g-bg2) !important;
+    --text-color: var(--g-cream) !important;
+    --text-color-deemphasized: var(--g-muted) !important;
+    --border-color: var(--g-hair) !important;
+    --color-accent-primary: var(--g-orange) !important;
+    --color-accent-primary-hover: var(--g-yellow) !important;
+    --color-accent-primary-active: #e0831c !important;
+    --button-text-color-primary: var(--g-ink) !important;
+    --link-color: var(--g-orange2) !important;
+    --link-color-hover: var(--g-yellow) !important;
+    --focus-outline-color: var(--g-orange) !important;
+  }
+  ::selection { background: var(--g-orange); color: var(--g-ink); }
+  body { background-color: var(--g-bg1) !important; color: var(--g-cream); }
+  h1, h2, h3, .section-title, .category-name, .header-name { font-family: var(--g-font) !important; }
+  button.primary, moz-button[type="primary"]::part(button) {
+    border: 2px solid var(--g-ink) !important; border-radius: 999px !important;
+    box-shadow: 3px 3px 0 var(--g-yellow) !important; font-weight: 700 !important;
+  }
+}
+
+/* new tab / home: dot-grid floor, cream search pill, Gigi peeking over it */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  body {
+    background-color: var(--g-bg1) !important;
+    background-image: radial-gradient(rgba(227, 194, 140, .10) 1px, transparent 1.3px) !important;
+    background-size: 18px 18px !important;
+  }
+  .search-wrapper .search-inner-wrapper, .search-handoff-button, .fake-searchbox, .search-wrapper .search-handoff-button {
+    position: relative;
+    background-color: var(--g-cream) !important;
+    color: var(--g-ink) !important;
+    border: 2px solid var(--g-ink) !important;
+    border-radius: 999px !important;
+    box-shadow: 4px 4px 0 var(--g-orange) !important;
+    overflow: visible !important;
+  }
+  .search-wrapper .search-inner-wrapper::after {
+    content: ""; position: absolute; pointer-events: none;
+    right: 48px; bottom: calc(100% - 3px); width: 150px; height: 72px;
+    background: url("gigi-peek-small.png") center bottom / contain no-repeat;
+  }
+  .search-wrapper input, .search-handoff-button .fake-textbox { color: var(--g-ink) !important; font-family: var(--g-font) !important; font-weight: 600; }
+  .search-wrapper input::placeholder { color: var(--g-hair) !important; }
+  .top-site-outer .tile, .top-site-outer .top-site-icon {
+    background-color: var(--g-bg2) !important;
+    border: 2px solid var(--g-hair) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+  .top-site-outer:hover .tile, .top-site-outer:focus-within .tile {
+    background-color: var(--g-yellow) !important;
+    border-color: var(--g-ink) !important;
+    box-shadow: 3px 3px 0 var(--g-orange) !important;
+  }
+  .top-site-outer .title { color: var(--g-cream) !important; font-family: var(--g-font) !important; }
+  .ds-card, .card-outer {
+    background: var(--g-bg2) !important; border: 2px solid var(--g-hair) !important;
+    border-radius: 18px !important; box-shadow: none !important;
+  }
+  .ds-card:hover, .card-outer:hover { border-color: var(--g-orange) !important; box-shadow: 4px 4px 0 var(--g-ink) !important; }
+}

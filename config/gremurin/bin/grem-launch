@@ -1,0 +1,6 @@
+#!/bin/sh
+# app launcher (rofi), toggles if already open
+pkill -x rofi && exit 0
+exec rofi -show drun -modes "drun,run,window" -show-icons \
+    -display-drun "apps" -drun-display-format "{name}" -display-run "run" -display-window "windows" \
+    -theme "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/gremurin.rasi" "$@"

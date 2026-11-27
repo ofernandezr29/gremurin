@@ -1,0 +1,8 @@
+#!/bin/sh
+# lock with the «telón» (hypridle's lock_cmd): the hood snaps shut under hyprlock right away
+# (no animation, so locking before sleep is instant) and unzips once you're back in.
+pidof hyprlock >/dev/null && exit 0
+timeout 2 qs -c gremurin ipc call telon lock >/dev/null 2>&1
+hyprlock -c ~/.config/hypr/gremurin/hyprlock.conf
+timeout 2 qs -c gremurin ipc call telon back >/dev/null 2>&1
+exit 0

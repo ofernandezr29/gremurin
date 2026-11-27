@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""grem-pantallas — external screens for gremurin (used by the shell's wizard).
+
+  grem-pantallas scan                 JSON: screens + current choice + remembered ones
+  grem-pantallas set MODE OUTPUT      mirror | right | left | above | only-ext | only-int
+  grem-pantallas remember KEY MODE    next time that screen (KEY = description) is plugged
+                                      in, apply MODE without asking ("" forgets it)
+  grem-pantallas forget-all
+
+The actual work is done by GremPantallas in ~/.config/hypr/gremurin/pantallas.lua.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+MEMORY = os.path.join(CFG, "gremurin", "pantallas.json")
+MODES = ("mirror", "right", "left", "above", "only-ext", "only-int")
+INTERNAL = re.compile(os.environ.get("GREM_PANTALLAS_INTERNAL", r"^(eDP|LVDS|DSI)"))
+
+
+def hypr(*args):
+    return subprocess.run(["hyprctl", *args], capture_output=True, text=True, timeout=5).stdout
+
+
+def memory():
+    try:
+        with open(MEMORY) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_memory(d):
+    os.makedirs(os.path.dirname(MEMORY), exist_ok=True)
+    tmp = MEMORY + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, MEMORY)
+
+
+def scan():
+    try:
+        mons = json.loads(hypr("monitors", "all", "-j") or "[]")
+    except ValueError:
+        mons = []
+    status = hypr("repl", 'return GremPantallas and GremPantallas.status() or ""').strip()
+    if status in ("ok", "nil"):
+        status = ""
+    mem = memory()
+    out = []
+    for m in mons:
+        name = m.get("name", "")
+        if name == "FALLBACK" or name.startswith("HEADLESS-"):
+            continue
+        desc = (m.get("description") or "").strip()
+        pretty = " ".join(x for x in (m.get("make"), m.get("model")) if x and x != "Unknown").strip()
+        out.append({
+            "name": name,
+            "internal": bool(INTERNAL.match(name)),
+            "desc": desc,
+            "pretty": pretty or name,
+            "width": m.get("width", 0), "height": m.get("height", 0),
+            "refresh": round(m.get("refreshRate", 0)),
+            "disabled": bool(m.get("disabled")),
+            "key": desc or name,          # what "remember" is keyed by
+            "remembered": mem.get(desc or name, ""),
+        })
+    mode, _, ext = status.partition(" ")
+    print(json.dumps({"screens": out, "mode": mode, "ext": ext}, ensure_ascii=False))
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "scan"
+    if cmd == "scan":
+        scan()
+    elif cmd == "set" and len(argv) == 4:
+        mode, out = argv[2], argv[3]
+        if mode not in MODES or not re.fullmatch(r"[A-Za-z0-9._-]+", out):
+            sys.exit("bad mode/output")
+        r = hypr("repl", f'return GremPantallas.set("{mode}", "{out}")').strip()
+        print(r)
+        sys.exit(0 if r == "ok" else 1)
+    elif cmd == "remember" and len(argv) == 4:
+        desc, mode = argv[2], argv[3]
+        d = memory()
+        if mode in MODES:
+            d[desc] = mode
+        else:
+            d.pop(desc, None)
+        save_memory(d)
+    elif cmd == "forget-all":
+        save_memory({})
+    else:
+        print(__doc__.strip())
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

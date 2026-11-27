@@ -1,0 +1,106 @@
+import QtQuick
+import ".."
+
+// The hoodie's drawstrings hanging from the band, holding the clock tag.
+// Pivot is at the top (where the cords leave the eyelets) so it swings
+// like a real tag; it sways on hover and when the minute changes.
+Item {
+    id: root
+    property string timeText: "00:00"
+    property string dateText: ""
+    property int cordGap: 64          // distance between the two eyelets
+    property int cordLen: 16
+    signal clicked(var button)
+
+    readonly property alias tag: tag
+    readonly property bool hovered: mouse.containsMouse
+    property bool interactive: true
+    function sway() { swing.restart() }
+    width: Math.max(cordGap + 16, tag.width)
+    height: cordLen + tag.height + Theme.shadow + 4
+
+    property bool ready: false
+    Component.onCompleted: ready = true
+    onTimeTextChanged: if (ready) swing.restart()
+
+    transform: Rotation { id: rot; origin.x: root.width / 2; origin.y: 0; angle: 0 }
+    SequentialAnimation {
+        id: swing
+        NumberAnimation { target: rot; property: "angle"; to: 4; duration: 160; easing.type: Easing.OutQuad }
+        NumberAnimation { target: rot; property: "angle"; to: -2.6; duration: 320; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: rot; property: "angle"; to: 1.4; duration: 300; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: rot; property: "angle"; to: 0; duration: 260; easing.type: Easing.OutQuad }
+    }
+
+    // cords: cream, with an ink outline, slightly bowed toward the middle
+    Canvas {
+        id: cords
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onPaint: {
+            const c = getContext("2d"); c.reset()
+            const cx = width / 2, g = root.cordGap / 2, y1 = root.cordLen + 6
+            for (const s of [-1, 1]) {
+                const x0 = cx + s * g, x1 = cx + s * (tag.width / 2 - 14)
+                for (const pass of [0, 1]) {
+                    c.beginPath()
+                    c.moveTo(x0, 0)
+                    c.bezierCurveTo(x0, y1 * 0.6, x1, y1 * 0.4, x1, y1)
+                    c.lineCap = "round"
+                    c.lineWidth = pass === 0 ? 6 : 3
+                    c.strokeStyle = pass === 0 ? Theme.ink : Theme.cream
+                    c.stroke()
+                }
+            }
+        }
+    }
+
+    // the tag itself (hard shadow + yellow card + punched holes the cords go through)
+    Item {
+        id: tag
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.cordLen + 2
+        width: Math.max(108, col.implicitWidth + 30); height: col.implicitHeight + 14
+        Rectangle { x: Theme.shadow; y: Theme.shadow; width: parent.width; height: parent.height; radius: 12; color: Theme.ink }
+        Rectangle {
+            id: card
+            anchors.fill: parent
+            radius: 12
+            color: mouse.containsMouse ? Theme.orange2 : Theme.yellow
+            border.color: Theme.ink; border.width: Theme.stroke
+            Repeater {
+                model: 2
+                Rectangle {
+                    required property int index
+                    x: index === 0 ? 10 : card.width - 18; y: 6
+                    width: 8; height: 8; radius: 4
+                    color: Theme.bg1; border.color: Theme.ink; border.width: 1.5
+                }
+            }
+            Column {
+                id: col
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: 2
+                spacing: -3
+                Txt {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: undefined
+                    text: root.timeText; font.pixelSize: 21; font.weight: Font.Black
+                }
+                Txt {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: undefined
+                    text: root.dateText; font.pixelSize: 11; color: Theme.hair
+                }
+            }
+        }
+        MouseArea {
+            id: mouse
+            enabled: root.interactive
+            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onEntered: swing.restart()
+            onClicked: e => root.clicked(e.button)
+        }
+    }
+}

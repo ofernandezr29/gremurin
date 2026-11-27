@@ -1,0 +1,7 @@
+#!/bin/sh
+# emoji / kaomoji picker: copies the pick to the clipboard
+pkill -x rofi && exit 0
+list="${XDG_CONFIG_HOME:-$HOME/.config}/gremurin/emoji.txt"
+pick=$(rofi -dmenu -i -p "" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/gremurin.rasi" \
+       -theme-str 'entry { placeholder: "pick a face, any face"; } listview { lines: 10; }' < "$list") || exit 0
+printf '%s' "${pick%% *}" | wl-copy

@@ -1,0 +1,50 @@
+#! /bin/sh
+# gremurin: the whole boot menu (installed by install-boot.sh as /etc/grub.d/09_gremurin).
+# it replaces 15_uki, 30_uefi-firmware and 31_efi_bootnext, which install-boot.sh disables:
+# the carousel needs to know every entry in order to draw it.
+set -e
+
+prefix="/usr"
+exec_prefix="/usr"
+datarootdir="/usr/share"
+. "$pkgdatadir/grub-mkconfig_lib"
+
+MENU=${GREM_MENU:-/usr/share/gremurin/grub/gremurin-menu.py}
+
+ESP=""
+for d in ${GREM_ESP_CANDIDATES:-/efi /boot /boot/efi}; do
+    if [ -d "$d/EFI" ] && [ "$(stat -f -c %T "$d" 2>/dev/null)" = msdos ]; then ESP=$d; break; fi
+done
+
+fallback() {
+    # same entries the stock scripts would have made, so the system always boots
+    echo "gremurin: falling back to the stock UKI entries" >&2
+    cat <<'EOF'
+insmod regexp
+if regexp --set=1:gremdir '^(.*)/theme\.txt$' "$theme"; then set theme="$gremdir/plain.txt"; fi
+if [ "$grub_platform" = "efi" ]; then
+  uki
+  menuentry 'UEFI Firmware Settings' --class efi --id uefi-firmware {
+    fwsetup
+  }
+fi
+EOF
+    exit 0
+}
+
+[ -n "$ESP" ] && [ -f "$MENU" ] && command -v python3 >/dev/null 2>&1 || fallback
+
+ACCESS=$(mktemp)
+trap 'rm -f "$ACCESS"' EXIT
+prepare_grub_to_access_device "$(${grub_probe} --target=device "$ESP")" > "$ACCESS" || fallback
+
+THEME_DIR=""
+case "${GRUB_THEME:-}" in
+    */gremurin/theme.txt) THEME_DIR=$(dirname "$GRUB_THEME") ;;
+esac
+
+if out=$(GREM_ESP="$ESP" GREM_ACCESS="$ACCESS" GREM_THEME_DIR="$THEME_DIR" python3 -I "$MENU"); then
+    printf '%s\n' "$out"
+else
+    fallback
+fi

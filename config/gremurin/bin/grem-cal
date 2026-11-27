@@ -1,0 +1,4 @@
+#!/bin/sh
+# tiny calendar in a floating terminal (clock click)
+exec kitty --class gremurin-cal \
+    sh -c 'printf "\n"; cal -m --color=always | sed "s/^/   /"; printf "\n   18 oct · gigi day\n"; read -r _'

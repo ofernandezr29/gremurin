@@ -1,0 +1,375 @@
+/* gremurin for Firefox — Gigi's hoodie, as in the Hyprland bar (Hood.qml).
+   The nav bar is the hood (orange, stitch, silver zipper and jagged teeth), the
+   address bar is a cream pill, the vertical tab strip is a charcoal patch where the
+   current tab is a yellow sticker and the X tape patch sits at the bottom, the page
+   sits in a frame with the active window's orange edge and red lining.
+   Palette: config/quickshell/gremurin/Theme.qml. Needs
+   toolkit.legacyUserCustomizations.stylesheets = true (scripts/install-firefox.sh). */
+
+:root {
+  --g-bg0: #121315; --g-bg1: #1c1d21; --g-bg2: #2a2b31; --g-bg3: #33353c;
+  --g-hair: #5a3a28; --g-caramel: #e3c28c; --g-red: #c8172f; --g-silver: #c9ccd3;
+  --g-cream: #fff4e6; --g-muted: #a8a4a6; --g-ink: #0d0d10; --g-ink-soft: #5a2f12;
+  --g-orange: #fb9a2c; --g-orange2: #ffc06a; --g-cuff: #e0831c;
+  --g-yellow: #ffcf3f; --g-rose: #ff4f6d; --g-pink: #ff8fab; --g-lime: #a8d672;
+  --g-font: "Gluten", "Fredoka", sans-serif;
+  --g-pop: 3px 3px 0 var(--g-orange);
+
+  /* the lwtheme (Alpenglow or any other) writes these inline; !important wins */
+  --lwt-accent-color: var(--g-bg0) !important;
+  --lwt-text-color: var(--g-cream) !important;
+  --lwt-header-image: none !important;
+  --lwt-additional-images: none !important;
+  /* Firefox 150+ names (what Alpenglow & co. set inline) */
+  --panel-icon-fill: var(--g-cream) !important;
+  --panel-separator-zap-gradient: linear-gradient(90deg, var(--g-orange), var(--g-yellow)) !important;
+  --panel-background-color: var(--g-bg2) !important;
+  --panel-text-color: var(--g-cream) !important;
+  --toolbar-background-color: var(--g-orange) !important;
+  --toolbar-text-color: var(--g-ink) !important;
+  --toolbar-field-background-color: var(--g-cream) !important;
+  --toolbar-field-text-color: var(--g-ink) !important;
+  --toolbar-field-background-color-focus: var(--g-cream) !important;
+  --toolbar-field-text-color-focus: var(--g-ink) !important;
+  --toolbar-field-border-color-focus: var(--g-ink) !important;
+  --lwt-toolbar-field-highlight: var(--g-orange) !important;
+  --newtab-background-color: var(--g-bg1) !important;
+  --newtab-text-primary-color: var(--g-cream) !important;
+  --tab-icon-fill-loading: var(--g-orange) !important;
+  --tab-background-color-selected: var(--g-yellow) !important;
+  --tab-text-color-selected: var(--g-ink) !important;
+  --lwt-tab-line-color: var(--g-orange) !important;
+  --lwt-background-tab-separator-color: transparent !important;
+  --tabs-navbar-separator-color: transparent !important;
+  --toolbarbutton-background-color-hover: rgba(13, 13, 16, .14) !important;
+  --toolbarbutton-background-color-active: rgba(13, 13, 16, .24) !important;
+  --urlbarview-background-color-selected: var(--g-yellow) !important;
+  --urlbarview-text-color-selected: var(--g-ink) !important;
+  --toolbox-bgcolor: var(--g-bg0) !important;
+  --toolbox-bgcolor-inactive: var(--g-bg0) !important;
+  --toolbox-textcolor: var(--g-cream) !important;
+  --toolbox-textcolor-inactive: var(--g-muted) !important;
+  --toolbar-bgcolor: var(--g-orange) !important;
+  --toolbar-color: var(--g-ink) !important;
+  --toolbar-field-background-color: var(--g-cream) !important;
+  --toolbar-field-focus-background-color: var(--g-cream) !important;
+  --toolbar-field-color: var(--g-ink) !important;
+  --toolbar-field-focus-color: var(--g-ink) !important;
+  --toolbar-field-border-color: var(--g-ink) !important;
+  --toolbar-field-focus-border-color: var(--g-ink) !important;
+  /* icons are cream by default (sidebar, bookmarks, find bar…); the hood turns them ink below */
+  --toolbarbutton-icon-fill: var(--g-cream) !important;
+  --toolbarbutton-icon-fill-attention: var(--g-rose) !important;
+  --toolbarbutton-hover-background: rgba(13, 13, 16, .14) !important;
+  --toolbarbutton-active-background: rgba(13, 13, 16, .24) !important;
+  --toolbarbutton-border-radius: 999px !important;
+  --toolbarseparator-color: rgba(13, 13, 16, .3) !important;
+  --urlbar-background-color: var(--g-cream) !important;
+  --urlbar-background-color-focus: var(--g-cream) !important;
+  --urlbar-box-bgcolor: var(--g-yellow) !important;
+  --urlbar-box-hover-bgcolor: var(--g-orange2) !important;
+  --urlbar-box-text-color: var(--g-ink) !important;
+  --urlbarView-highlight-background: var(--g-yellow) !important;
+  --urlbarView-highlight-color: var(--g-ink) !important;
+  --urlbarView-hover-background: rgba(251, 154, 44, .18) !important;
+  --urlbarView-separator-color: rgba(227, 194, 140, .25) !important;
+  --focus-outline-color: var(--g-orange) !important;
+  --tab-selected-bgcolor: var(--g-yellow) !important;
+  --tab-selected-textcolor: var(--g-ink) !important;
+  --tab-hover-background-color: rgba(255, 244, 230, .07) !important;
+  --tab-loading-fill: var(--g-orange) !important;
+  --tab-border-radius: 12px !important;
+  --sidebar-background-color: var(--g-bg1) !important;
+  --sidebar-text-color: var(--g-cream) !important;
+  --sidebar-border-color: var(--g-hair) !important;
+  --chrome-content-separator-color: transparent !important;
+  --tabpanel-background-color: var(--g-bg1) !important;
+  --arrowpanel-background: var(--g-bg2) !important;
+  --arrowpanel-color: var(--g-cream) !important;
+  --arrowpanel-border-color: var(--g-orange) !important;
+  --arrowpanel-border-radius: 16px !important;
+  --panel-background: var(--g-bg2) !important;
+  --panel-color: var(--g-cream) !important;
+  --panel-border-color: var(--g-orange) !important;
+  --panel-border-radius: 16px !important;
+  --panel-separator-color: rgba(227, 194, 140, .28) !important;
+  --panel-item-hover-bgcolor: rgba(255, 207, 63, .18) !important;
+  --panel-item-active-bgcolor: rgba(255, 207, 63, .3) !important;
+  --menu-background-color: var(--g-bg2) !important;
+  --menu-color: var(--g-cream) !important;
+  --menu-border-color: var(--g-orange) !important;
+  --menuitem-hover-background-color: var(--g-yellow) !important;
+  --menuitem-color-hover: var(--g-ink) !important;
+  --menu-disabled-color: var(--g-hair) !important;
+  --button-background-color: var(--g-bg3) !important;
+  --button-background-color-hover: var(--g-hair) !important;
+  --button-text-color: var(--g-cream) !important;
+  --button-background-color-primary: var(--g-orange) !important;
+  --button-background-color-primary-hover: var(--g-yellow) !important;
+  --button-text-color-primary: var(--g-ink) !important;
+  --color-accent-primary: var(--g-orange) !important;
+  --color-accent-primary-hover: var(--g-yellow) !important;
+  --color-accent-primary-active: var(--g-cuff) !important;
+  --input-bgcolor: var(--g-bg0) !important;
+  --input-color: var(--g-cream) !important;
+  --input-border-color: var(--g-hair) !important;
+  --link-color: var(--g-orange2) !important;
+  --text-color-deemphasized: var(--g-muted) !important;
+  --border-color-deemphasized: rgba(227, 194, 140, .25) !important;
+}
+
+/* ── type ───────────────────────────────────────────────────────────────── */
+#navigator-toolbox, sidebar-main, #sidebar-box, menupopup, panel, .tab-label, #urlbar, #urlbar-input,
+.urlbarView, #PersonalToolbar, findbar, #statuspanel-label {
+  font-family: var(--g-font) !important;
+}
+.tab-label { font-weight: 500; }
+#urlbar-input { font-weight: 600 !important; }
+
+/* ── window floor ───────────────────────────────────────────────────────── */
+#main-window, #browser, #navigator-toolbox, #titlebar {
+  background-color: var(--g-bg0) !important;
+  background-image: none !important;
+}
+#browser {
+  background-image: radial-gradient(rgba(227, 194, 140, .10) 1px, transparent 1.3px) !important;
+  background-size: 18px 18px !important;
+}
+#navigator-toolbox { border-bottom: none !important; }
+
+/* ── the hood: nav bar ──────────────────────────────────────────────────── */
+#nav-bar {
+  position: relative;
+  color: var(--g-ink) !important;
+  padding-block: 6px 22px !important;
+  /* the bottom 17px stay open so the floor shows between the teeth */
+  background: linear-gradient(var(--g-orange) calc(100% - 17px), transparent 0) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* stitch line along the hem */
+#nav-bar::before {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 23px; height: 0;
+  border-top: 2px dashed rgba(13, 13, 16, .38);
+  pointer-events: none;
+}
+/* the hood's edge: silver zipper with the jagged teeth hanging under it */
+#nav-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 21px;
+  background: url("hood-hem.svg") left top / auto 21px repeat-x;
+  pointer-events: none;
+}
+#nav-bar { --toolbarbutton-icon-fill: var(--g-ink) !important; }
+#nav-bar toolbarbutton { fill: var(--g-ink) !important; color: var(--g-ink) !important; }
+#nav-bar .toolbarbutton-badge { background: var(--g-rose) !important; color: var(--g-cream) !important; box-shadow: 0 0 0 1.5px var(--g-ink) !important; }
+
+/* address bar: cream pill with ink edge and a hard shadow */
+#urlbar .urlbar-background {
+  background: var(--g-cream) !important;
+  border: 2px solid var(--g-ink) !important;
+  border-radius: 999px !important;
+  box-shadow: 3px 3px 0 var(--g-ink) !important;
+  outline: none !important;
+}
+#urlbar[focused] .urlbar-background, #urlbar[open] .urlbar-background { box-shadow: 3px 3px 0 var(--g-ink), 0 0 0 3px var(--g-yellow) !important; }
+#urlbar, #urlbar-input { color: var(--g-ink) !important; }
+#urlbar-input::placeholder { color: var(--g-hair) !important; opacity: 1 !important; }
+#urlbar .urlbar-icon, #urlbar image, #identity-box image { fill: var(--g-ink) !important; }
+#urlbar ::selection, #urlbar-input::selection { background: var(--g-orange) !important; color: var(--g-ink) !important; }
+/* while open the pill stays put (no breakout growth) and the results hang under it as a charcoal patch */
+#urlbar .urlbar-input-container { outline: none !important; }
+#urlbar[popover-open] > .urlbar-background { inset: 0 !important; border-radius: 999px !important; clip-path: none !important; }
+.urlbarView-background {
+  background: var(--g-bg2) !important;
+  border: 2px solid var(--g-orange) !important;
+  outline: 2px solid var(--g-red); outline-offset: -6px;
+  border-radius: 22px !important;
+  box-shadow: 5px 5px 0 var(--g-ink) !important;
+}
+.urlbarView { color: var(--g-cream) !important; }
+#urlbar, #urlbar * { --focus-outline-color: var(--g-orange) !important; }
+.urlbarView-row { border-radius: 12px !important; }
+.urlbarView-row[selected] .urlbarView-row-inner, .urlbarView-row-inner[selected] {
+  background: var(--g-yellow) !important; color: var(--g-ink) !important;
+  outline: 2px solid var(--g-ink); box-shadow: var(--g-pop);
+  border-radius: 12px !important;
+}
+.urlbarView-row[selected] .urlbarView-url, .urlbarView-row[selected] .urlbarView-title-separator::before,
+.urlbarView-row[selected] .urlbarView-action { color: var(--g-ink-soft) !important; }
+.urlbarView-url { color: var(--g-orange2) !important; }
+#urlbar .search-one-offs { border-top: 2px dashed rgba(227, 194, 140, .3) !important; }
+
+/* identity / permission chips inside the pill */
+#identity-box > box, #tracking-protection-icon-container { border-radius: 999px !important; }
+#identity-box[pageproxystate="valid"].chromeUI #identity-icon-box,
+#identity-box[pageproxystate="valid"] #identity-icon-box:hover { background: var(--g-yellow) !important; }
+
+/* ── bookmarks toolbar: a strip under the cuff ──────────────────────────── */
+#PersonalToolbar {
+  background: var(--g-bg1) !important;
+  color: var(--g-cream) !important;
+  border-bottom: 2px dashed rgba(227, 194, 140, .3) !important;
+  padding-block: 3px !important;
+}
+#PersonalToolbar toolbarbutton { fill: var(--g-cream) !important; color: var(--g-cream) !important; border-radius: 999px !important; }
+#PersonalToolbar toolbarbutton:hover { background: var(--g-yellow) !important; color: var(--g-ink) !important; fill: var(--g-ink) !important; }
+
+/* ── vertical tabs: a charcoal patch, current tab = yellow sticker ─────── */
+sidebar-main {
+  position: relative;
+  background: var(--g-bg1) !important;
+  color: var(--g-cream) !important;
+  border: 2px solid var(--g-hair) !important;
+  border-radius: 20px !important;
+  margin: 8px 0 8px 8px !important;
+  overflow: hidden;
+}
+/* the hood's X tape patch stuck at the bottom of the strip (only when it's wide enough) */
+sidebar-main[expanded]::after {
+  content: ""; position: absolute; right: 12px; bottom: 54px; width: 70px; height: 30px; pointer-events: none;
+  background: url("hood-patch.svg") center / contain no-repeat;
+  transform: rotate(-6deg); opacity: .9;
+}
+/* bottom tool buttons (bookmarks, history, settings…) live in sidebar-main's shadow DOM: only
+   inherited variables reach them, and the icon colour can't follow the state, so the icons stay
+   cream and the states are dark patches with a coloured ring (yellow = hover, orange = open) */
+sidebar-main {
+  --toolbarbutton-icon-fill: var(--g-cream) !important;
+  --button-text-color: var(--g-cream) !important;
+  --button-text-color-ghost: var(--g-cream) !important;
+  --button-border: 2px solid transparent !important;
+  --button-background-color-hover: var(--g-bg3) !important;
+  --button-background-color-ghost-hover: var(--g-bg3) !important;
+  --button-border-color-hover: var(--g-yellow) !important;
+  --button-border-color-ghost-hover: var(--g-yellow) !important;
+  --button-text-color-hover: var(--g-cream) !important;
+  --button-text-color-ghost-hover: var(--g-cream) !important;
+  --button-background-color-active: var(--g-hair) !important;
+  --button-background-color-ghost-active: var(--g-hair) !important;
+  --button-text-color-active: var(--g-cream) !important;
+  --button-text-color-ghost-active: var(--g-cream) !important;
+  --button-background-color-selected: var(--g-hair) !important;
+  --button-border-color-selected: var(--g-orange) !important;
+  --button-text-color-selected: var(--g-cream) !important;
+}
+#vertical-tabs .tabbrowser-tab { padding-inline: 4px !important; }
+.tabbrowser-tab .tab-background { border-radius: 12px !important; border: 2px solid transparent; transition: background-color .1s, box-shadow .1s, transform .1s; }
+.tabbrowser-tab:hover:not([selected]) .tab-background { background: rgba(255, 244, 230, .07) !important; }
+.tabbrowser-tab[selected] .tab-background, .tabbrowser-tab[multiselected] .tab-background {
+  background: var(--g-yellow) !important;
+  border-color: var(--g-ink) !important;
+  box-shadow: var(--g-pop) !important;
+  transform: translate(-1px, -1px);
+  outline: none !important;
+}
+.tabbrowser-tab[selected] .tab-label, .tabbrowser-tab[selected] .tab-close-button,
+.tabbrowser-tab[multiselected] .tab-label { color: var(--g-ink) !important; fill: var(--g-ink) !important; font-weight: 700; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--g-cream) !important; }
+.tabbrowser-tab[soundplaying] .tab-icon-overlay, .tab-audio-button { fill: var(--g-orange) !important; }
+.tabbrowser-tab[pending] .tab-label { color: var(--g-muted) !important; font-style: italic; }
+.tab-throbber[busy]::before { fill: var(--g-orange) !important; }
+/* pinned tabs: round stickers on the top of the strip */
+#vertical-pinned-tabs-container .tabbrowser-tab .tab-background { border-radius: 999px !important; }
+#vertical-pinned-tabs-container {
+  border-bottom: 2px dashed rgba(227, 194, 140, .3) !important;
+  padding-bottom: 6px !important;
+}
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox-periphery #tabs-newtab-button,
+#vertical-tabs-newtab-button {
+  border: 2px dashed rgba(227, 194, 140, .45) !important;
+  border-radius: 12px !important;
+  color: var(--g-caramel) !important; fill: var(--g-caramel) !important;
+}
+#vertical-tabs-newtab-button:hover, #tabs-newtab-button:hover {
+  border-style: solid !important; border-color: var(--g-orange) !important; color: var(--g-orange) !important; fill: var(--g-orange) !important;
+}
+/* tab groups: coloured stitched labels */
+.tab-group-label { border-radius: 8px !important; font-family: var(--g-font) !important; outline: 2px solid var(--g-ink); }
+
+/* horizontal tabs, in case you switch back */
+#TabsToolbar { background: var(--g-bg0) !important; }
+
+/* sidebar panels (history, bookmarks…) */
+#sidebar-box { background: var(--g-bg1) !important; border: 2px solid var(--g-hair) !important; border-radius: 20px !important; margin: 8px 0 8px 8px !important; overflow: hidden; }
+#sidebar-header { border-bottom: 2px dashed rgba(227, 194, 140, .3) !important; }
+#sidebar-splitter { background: transparent !important; border: none !important; width: 6px !important; }
+
+/* ── the page: a frame with the orange active edge ──────────────────────── */
+#tabbrowser-tabbox, #tabbrowser-tabpanels { background: transparent !important; }
+.browserContainer {
+  margin: 8px 8px 8px 6px !important;
+  border: 3px solid var(--g-orange) !important;
+  /* the red hood lining, like the red stretch of the active window's border */
+  box-shadow: 0 0 0 2px var(--g-red), 4px 4px 0 2px var(--g-ink) !important;
+  border-radius: 18px !important;
+  overflow: clip !important;
+}
+.browserStack, .browserStack > browser { border-radius: 16px !important; }
+/* fullscreen (F11 or a video/page going fullscreen): no frame, the page fills the screen */
+:root:is([inFullscreen], [inDOMFullscreen], [sizemode="fullscreen"]) .browserContainer {
+  margin: 0 !important; border: none !important; box-shadow: none !important; border-radius: 0 !important;
+}
+:root:is([inFullscreen], [inDOMFullscreen], [sizemode="fullscreen"]) :is(.browserStack, .browserStack > browser) { border-radius: 0 !important; }
+/* split view: the side that isn't focused gets a hair edge */
+#tabbrowser-tabpanels[splitview] .browserSidebarContainer:not(.deck-selected) .browserContainer { border-color: var(--g-hair) !important; }
+
+/* ── menus, panels, tooltips ────────────────────────────────────────────── */
+menupopup, panel { --panel-shadow: 5px 5px 0 var(--g-ink) !important; --panel-shadow-margin: 8px !important; }
+menupopup::part(content), panel::part(content), .panel-arrowcontent {
+  background: var(--g-bg2) !important;
+  color: var(--g-cream) !important;
+  border: 2px solid var(--g-orange) !important;
+  border-radius: 16px !important;
+  box-shadow: 5px 5px 0 var(--g-ink) !important;
+}
+menupopup menuitem, menupopup menu { border-radius: 10px !important; padding-block: 5px !important; }
+menupopup menuitem:is([_moz-menuactive], :hover):not([disabled]),
+menupopup menu:is([_moz-menuactive], :hover):not([disabled]) {
+  background: var(--g-yellow) !important; color: var(--g-ink) !important;
+}
+menupopup menuitem[_moz-menuactive] .menu-iconic-icon, menupopup menuitem[_moz-menuactive] image { fill: var(--g-ink) !important; }
+menuseparator { border-top: 2px dashed rgba(227, 194, 140, .3) !important; padding: 0 !important; margin: 4px 8px !important; }
+menuseparator::before { display: none !important; }
+.subviewbutton { border-radius: 10px !important; }
+.subviewbutton:hover:not([disabled]) { background: var(--g-yellow) !important; color: var(--g-ink) !important; fill: var(--g-ink) !important; }
+toolbarseparator {
+  appearance: none !important; background: none !important; border-image: none !important;
+  border: none !important; border-top: 2px dashed rgba(227, 194, 140, .3) !important;
+  padding: 0 !important; min-height: 0 !important; height: 0 !important; margin: 6px 8px !important;
+}
+toolbarseparator::before, toolbarseparator::after { display: none !important; }
+#appMenu-fxa-sign-in-promo, .panel-banner-item {
+  background: var(--g-bg3) !important; color: var(--g-cream) !important;
+  border: 2px dashed rgba(227, 194, 140, .4) !important; border-radius: 14px !important;
+}
+.panel-header { border-bottom: 2px dashed rgba(227, 194, 140, .3) !important; }
+button.panel-button.primary, .footer-button[default], .popup-notification-primary-button {
+  background: var(--g-orange) !important; color: var(--g-ink) !important;
+  border: 2px solid var(--g-ink) !important; border-radius: 999px !important;
+  box-shadow: 3px 3px 0 var(--g-yellow) !important; font-weight: 700 !important;
+}
+tooltip {
+  appearance: none !important;
+  background: var(--g-cream) !important; color: var(--g-ink) !important;
+  border: 2px solid var(--g-ink) !important; border-radius: 10px !important;
+  font-family: var(--g-font) !important; padding: 4px 9px !important;
+}
+
+/* status text (link previews bottom-left): a little cream tag */
+#statuspanel-label {
+  background: var(--g-cream) !important; color: var(--g-ink) !important;
+  border: 2px solid var(--g-ink) !important; border-radius: 10px !important;
+  margin: 0 0 10px 10px !important; padding: 2px 10px !important;
+}
+
+/* find bar */
+findbar {
+  background: var(--g-bg1) !important; color: var(--g-cream) !important;
+  border-top: 2px dashed rgba(227, 194, 140, .35) !important;
+}
+.findbar-textbox {
+  background: var(--g-cream) !important; color: var(--g-ink) !important;
+  border: 2px solid var(--g-ink) !important; border-radius: 999px !important;
+}
+
+::selection { background: var(--g-orange); color: var(--g-ink); }

@@ -1,0 +1,233 @@
+# gremurin boot animation. pictures come from boot/build.py, drawn for 1920x1200 and
+# scaled here by screen height. a row of sticker cards slides sideways one card at a
+# time (same carousel as the GRUB menu), the one in the middle lights up; underneath,
+# an open zipper closing as the boot goes, with Gigi riding the pull.
+#
+# The «telón» (scripts/make-telon.py, same pictures as SDDM and the session): Gigi's hood
+# zipped shut over the whole screen.  At boot it starts shut and unzips onto the carousel;
+# at shutdown / reboot it stays shut, Gigi peeking over the zipper saying bye, z's floating.
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+s = sh / 1200;
+cx = sw / 2;
+
+Window.SetBackgroundTopColor(0.071, 0.075, 0.082);
+Window.SetBackgroundBottomColor(0.071, 0.075, 0.082);
+
+fun scaled(name) {
+    local.img = Image(name);
+    return img.Scale(Math.Int(img.GetWidth() * s), Math.Int(img.GetHeight() * s));
+}
+
+bg = Image("background.png");
+k = Math.Max(sw / bg.GetWidth(), sh / bg.GetHeight());
+bg = bg.Scale(Math.Int(bg.GetWidth() * k), Math.Int(bg.GetHeight() * k));
+bg_sprite = Sprite(bg);
+bg_sprite.SetPosition((sw - bg.GetWidth()) / 2, (sh - bg.GetHeight()) / 2, -100);
+
+# ---- carousel
+names[0] = "gigi"; names[1] = "arch"; names[2] = "xtape"; names[3] = "eye";
+names[4] = "zip"; names[5] = "fang"; names[6] = "star"; names[7] = "duck";
+N = 8;
+SP = 300 * s;
+row_y = sh * 0.42;
+for (i = 0; i < N; i++) {
+    lit_img[i] = scaled("tile-" + names[i] + "-lit.png");
+    dim_img[i] = scaled("tile-" + names[i] + "-dim.png");
+    lit[i] = Sprite(lit_img[i]);
+    dim[i] = Sprite(dim_img[i]);
+    lit[i].SetZ(11);
+    dim[i].SetZ(10);
+}
+tw = lit_img[0].GetWidth();
+th = lit_img[0].GetHeight();
+
+# ---- caption: waking up on boot, nap time on the way down
+mode = Plymouth.GetMode();
+if (mode == "shutdown" || mode == "reboot") word = "nap"; else word = "wake";
+for (i = 0; i < 4; i++)
+    caps[i] = scaled(word + "-" + i + ".png");
+cap = Sprite(caps[0]);
+cap.SetPosition(cx - caps[0].GetWidth() / 2, row_y + th / 2 + 34 * s, 12);
+
+# ---- progress track
+track_img = scaled("track.png");
+track = Sprite(track_img);
+trk_x = cx - track_img.GetWidth() / 2;
+trk_y = row_y + th / 2 + 250 * s;
+track.SetPosition(trk_x, trk_y, 12);
+fill_src = Image("fill.png");
+fill_h = Math.Int(fill_src.GetHeight() * s);
+fill_max = track_img.GetWidth() - 30 * s;
+fill = Sprite(fill_src.Scale(2, fill_h));
+fill.SetPosition(trk_x + 13 * s, trk_y + 13 * s, 13);
+fill_w = 2;
+hop_img = scaled("hopper.png");
+hopper = Sprite(hop_img);
+hopper.SetZ(14);
+
+progress = 0;
+fun boot_progress(duration, value) {
+    global.progress = value;
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+# ---- messages + password prompt
+msg = Sprite();
+msg.SetZ(60);
+fun message(text) {
+    local.img = Image.Text(text, 1, 0.94, 0.87);
+    msg.SetImage(img);
+    msg.SetPosition(cx - img.GetWidth() / 2, trk_y + 110 * s, 60);
+}
+Plymouth.SetDisplayMessageFunction(message);
+fun hide_message(text) {
+    msg.SetImage(Image.Text("", 1, 1, 1));
+}
+Plymouth.SetHideMessageFunction(hide_message);
+
+prompt_img = scaled("prompt.png");
+bullet_img = scaled("bullet.png");
+prompt = Sprite(prompt_img);
+prompt.SetPosition(cx - prompt_img.GetWidth() / 2, trk_y - 40 * s, 60);
+prompt.SetOpacity(0);
+MAXBUL = 22;
+for (i = 0; i < MAXBUL; i++) {
+    bul[i] = Sprite(bullet_img);
+    bul[i].SetPosition(cx - prompt_img.GetWidth() / 2 + 40 * s + i * 30 * s, trk_y - 40 * s + 74 * s, 61);
+    bul[i].SetOpacity(0);
+}
+fun password(text, bullets) {
+    prompt.SetOpacity(1);
+    for (local.j = 0; j < MAXBUL; j++) {
+        if (j < bullets) bul[j].SetOpacity(1); else bul[j].SetOpacity(0);
+    }
+}
+fun normal() {
+    prompt.SetOpacity(0);
+    for (local.j = 0; j < MAXBUL; j++) bul[j].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayNormalFunction(normal);
+
+
+# ---- the telón
+mode = Plymouth.GetMode();
+leaving = (mode == "shutdown" || mode == "reboot");
+seam = sh / 2;
+T_WEDGE = 900 * s; T_LEAD = 60 * s; T_OV = 40 * s; T_FLAT = 4000 * s; T_PITCH = 16 * s;
+t_top_flat = Sprite(scaled("telon-top-flat.png"));
+t_bot_flat = Sprite(scaled("telon-bot-flat.png"));
+t_top_wedge = Sprite(scaled("telon-top-wedge.png"));
+t_bot_wedge = Sprite(scaled("telon-bot-wedge.png"));
+t_slider_img = scaled("telon-slider.png");
+t_slider = Sprite(t_slider_img);
+t_peek_img = scaled("telon-peek.png");
+t_peek = Sprite(t_peek_img);
+t_tape_img = Image("telon-xtape.png");   # sizes as in Telon.qml
+t_tape = Sprite(t_tape_img.Scale(Math.Int(240 * s), Math.Int(160 * s)));
+t_fang_img = Image("telon-fang.png");
+t_fang = Sprite(t_fang_img.Scale(Math.Int(150 * s), Math.Int(150 * s)));
+if (mode == "reboot") t_cap_img = scaled("telon-cap-brb.png");
+else if (leaving) t_cap_img = scaled("telon-cap-bye.png");
+else t_cap_img = scaled("telon-cap-hola.png");
+t_cap = Sprite(t_cap_img);
+t_peek.SetPosition(cx - t_peek_img.GetWidth() / 2, seam + 14 * s - t_peek_img.GetHeight(), 46);
+t_cap.SetPosition(cx - t_cap_img.GetWidth() / 2, seam + 60 * s, 46);
+t_tape.SetPosition(sw * 0.08, seam * 0.22, 46);
+t_fang.SetPosition(sw * 0.86, seam * 1.52, 46);
+ZN = 5;
+for (i = 0; i < ZN; i++) {
+    zz[i] = Sprite(scaled("telon-z.png"));
+    zz[i].SetOpacity(0);
+}
+
+# p: 0 open … 1 shut.  the zipped part ends at the slider (moved in whole teeth so the
+# teeth don't crawl), the opening is the wedge starting there
+fun telon(p, deco) {
+    local.pull = -T_WEDGE + p * (sw + T_WEDGE + T_LEAD);
+    local.fx = Math.Int((pull - T_FLAT) / T_PITCH) * T_PITCH;
+    t_top_flat.SetPosition(fx, 0, 40);
+    t_bot_flat.SetPosition(fx, seam - T_OV, 40);
+    t_top_wedge.SetPosition(pull - T_LEAD, 0, 41);
+    t_bot_wedge.SetPosition(pull - T_LEAD, seam - T_OV, 40);
+    t_slider.SetPosition(pull - 75 * s, seam - 40 * s, 42);
+    if (p > 0.995) t_slider.SetOpacity(0); else t_slider.SetOpacity(1);
+    t_peek.SetOpacity(deco);
+    t_cap.SetOpacity(deco);
+    t_tape.SetOpacity(deco);
+    t_fang.SetOpacity(deco);
+}
+telon(1, 1);
+
+# ---- animation, 50 Hz
+PERIOD = 75;   # one card every 1.5 s
+SLIDE = 28;    # of which the slide takes 0.56 s
+t = 0;
+fun refresh() {
+    global.t++;
+    local.step = Math.Int(t / PERIOD);
+    local.ph = t - step * PERIOD;
+    local.f = 1;
+    if (ph < SLIDE) f = (1 - Math.Cos(Math.Pi * ph / SLIDE)) / 2;
+    local.off = step + f;
+    local.fade = Math.Min(t / 30, 1);
+    if (leaving) fade = 0;   # the shut hood covers everything
+    for (i = 0; i < N; i++) {
+        local.rel = i - off;
+        while (rel < -N / 2) rel += N;
+        while (rel >= N / 2) rel -= N;
+        local.a = 1 - Math.Abs(rel) * 1.7;
+        if (a < 0) a = 0;
+        local.x = cx + rel * SP - tw / 2;
+        local.y = row_y - th / 2 - 18 * s * a;
+        lit[i].SetPosition(x, y, 11);
+        dim[i].SetPosition(x, row_y - th / 2, 10);
+        lit[i].SetOpacity(a * fade);
+        dim[i].SetOpacity((1 - a) * fade);
+    }
+    cap.SetImage(caps[Math.Int(t / 20) % 4]);
+    cap.SetOpacity(fade);
+    track.SetOpacity(fade);
+
+    # progress: real boot progress on the way up, a back-and-forth on the way down
+    local.p = progress;
+    if (word == "nap") p = (1 - Math.Cos(t * 0.03)) / 2;
+    local.w = Math.Int(fill_max * p);
+    if (w < 2) w = 2;
+    if (Math.Abs(w - fill_w) >= 3) {
+        fill.SetImage(fill_src.Scale(w, fill_h));
+        global.fill_w = w;
+    }
+    fill.SetOpacity(fade);
+    local.hop = Math.Abs(Math.Sin(t * 0.16)) * 26 * s;
+    hopper.SetPosition(trk_x + 13 * s + fill_w - hop_img.GetWidth() / 2, trk_y - hop_img.GetHeight() + 8 * s - hop, 14);
+    hopper.SetOpacity(fade);
+
+    # telón: at boot hold it shut 0.7 s, Gigi ducks, then unzip (1.1 s); leaving: stays shut
+    if (leaving) {
+        local.bob = (Math.Sin(t * 0.05) - 1) * 4 * s;   # only upwards: she rests on the zipper
+        t_peek.SetPosition(cx - t_peek_img.GetWidth() / 2, seam + 14 * s - t_peek_img.GetHeight() + bob, 46);
+        if (mode == "shutdown") {
+            for (local.i = 0; i < ZN; i++) {
+                local.ph = (t + i * 40) % 200;
+                zz[i].SetPosition(cx + 230 * s + ph * 0.9 * s + Math.Sin((t + i * 40) * 0.06) * 14 * s,
+                                  seam - 230 * s - ph * 1.6 * s, 47);
+                zz[i].SetOpacity(Math.Min(1, ph / 30) * (1 - ph / 200));
+            }
+        }
+    } else if (t <= 35) {
+        telon(1, 1);
+    } else if (t <= 47) {
+        telon(1, 1 - (t - 35) / 12);
+    } else if (t <= 102) {
+        local.u = (t - 47) / 55;
+        local.e = 0;
+        local.v = 2 - 2 * u;
+        if (u < 0.5) e = 4 * u * u * u; else e = 1 - v * v * v / 2;
+        telon(1 - e, 0);
+    } else if (t == 103) {
+        telon(-0.01, 0);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);

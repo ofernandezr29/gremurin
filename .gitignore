@@ -1,0 +1,4 @@
+wallpapers/*.svg
+__pycache__/
+*.so
+boot/build/

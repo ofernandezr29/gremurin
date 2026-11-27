@@ -1,0 +1,242 @@
+/* gremurin for Spotify — Gigi's hoodie, as in the Hyprland bar (Hood.qml).
+   The top bar is the hood band (orange, stitch, X tape patch, silver zipper and
+   jagged teeth), panels are charcoal patches, the focused one wears the active
+   window's orange/red border, the player is a sewn-on pocket with Gigi peeking over it,
+   picks are yellow stickers with a hard ink shadow (like the rofi launcher).
+   Palette: config/quickshell/gremurin/Theme.qml.
+   SOURCE FILE — scripts/make-spicetify.py turns it into user.css. */
+
+:root {
+    --g-bg0: #121315; --g-bg1: #1c1d21; --g-bg2: #2a2b31; --g-bg3: #33353c;
+    --g-hair: #5a3a28; --g-caramel: #e3c28c; --g-red: #c8172f; --g-silver: #c9ccd3; --g-blonde: #f3d9a4;
+    --g-cream: #fff4e6; --g-muted: #a8a4a6; --g-ink: #0d0d10;
+    --g-orange: #fb9a2c; --g-orange2: #ffc06a; --g-cuff: #e0831c;
+    --g-yellow: #ffcf3f; --g-rose: #ff4f6d; --g-pink: #ff8fab;
+    --g-font: "Gluten", "Fredoka", sans-serif;
+    --gigi-peek: url("@GIGI_PEEK@");
+    --hood-hem: url("@HOOD_HEM@");
+    --hood-patch: url("@HOOD_PATCH@");
+
+    --font-family: var(--g-font);
+    --encore-body-font-stack: var(--g-font);
+    --encore-title-font-stack: var(--g-font);
+    --encore-variable-font-stack: var(--g-font);
+    --panel-gap: 10px;
+}
+/* encore text sets its own font stack per class, so go wide (icons are SVG) */
+body, body *:not(svg):not(svg *) { font-family: var(--g-font) !important; }
+body { background-color: var(--g-bg0) !important; }
+::selection { background: var(--g-orange); color: var(--g-ink); }
+
+/* ── window floor: charcoal with a faint dot grid ─────────────────────── */
+.Root, .Root__top-container {
+    background-color: var(--g-bg0) !important;
+    background-image: radial-gradient(rgba(227, 194, 140, .10) 1px, transparent 1.3px) !important;
+    background-size: 18px 18px !important;
+}
+
+/* ── the hood: global nav bar ──────────────────────────────────────────── */
+#global-nav-bar {
+    position: relative;
+    /* orange band; the bottom 21px stay open so the floor shows between the teeth */
+    background: var(--hood-patch) left calc(50% - 370px) top 3px / 78px 33px no-repeat,
+                linear-gradient(var(--g-orange) calc(100% - 21px), transparent 0) !important;
+    padding-bottom: 22px !important;
+    margin-bottom: 2px;
+}
+#global-nav-bar, #global-nav-bar * {
+    --text-base: var(--g-ink) !important;
+    --text-subdued: #5a2f12 !important;
+    --essential-base: var(--g-ink) !important;
+    --essential-subdued: #5a2f12 !important;
+    --background-elevated-base: var(--g-orange2) !important;
+    --background-elevated-highlight: var(--g-yellow) !important;
+    --background-tinted-base: rgba(13, 13, 16, .10) !important;
+    --background-tinted-highlight: rgba(13, 13, 16, .18) !important;
+}
+#global-nav-bar svg { fill: var(--g-ink); }
+/* narrow window: the patch would sit on the back/forward buttons */
+@media (max-width: 1100px) {
+    #global-nav-bar { background: linear-gradient(var(--g-orange) calc(100% - 21px), transparent 0) !important; }
+}
+/* stitch line along the hem */
+#global-nav-bar::before {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 25px; height: 0;
+    border-top: 2px dashed rgba(13, 13, 16, .38);
+    pointer-events: none;
+}
+/* the hood's edge: silver zipper with the jagged teeth hanging under it */
+#global-nav-bar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 26px;
+    background: var(--hood-hem) left top / auto 26px repeat-x;
+    pointer-events: none; z-index: 5;
+}
+/* search box = cream pill with ink edge, like the launcher */
+#global-nav-bar input,
+#global-nav-bar [role="search"] input {
+    color: var(--g-ink) !important;
+    font-weight: 600 !important;
+}
+#global-nav-bar form,
+#global-nav-bar [role="search"] {
+    background: var(--g-cream) !important;
+    border: 2px solid var(--g-ink) !important;
+    border-radius: 999px !important;
+    box-shadow: 3px 3px 0 var(--g-ink) !important;
+}
+#global-nav-bar input::placeholder { color: var(--g-hair) !important; }
+#global-nav-bar button { border-radius: 999px !important; }
+#global-nav-bar a[href="/"] button, #global-nav-bar button[data-testid] {
+    background: var(--g-cream) !important;
+    border: 2px solid var(--g-ink) !important;
+}
+
+/* ── panels: sewn-on charcoal patches ─────────────────────────────────── */
+#Desktop_LeftSidebar_Id, #main-view, #Desktop_PanelContainer_Id { border-radius: 20px !important; isolation: isolate; }
+#Desktop_LeftSidebar_Id > *, #Desktop_PanelContainer_Id > * { border-radius: 20px; }
+/* the edge is an overlay so scrolled content and sticky headers can't cover it */
+#Desktop_LeftSidebar_Id::after, #main-view::after, #Desktop_PanelContainer_Id::after {
+    content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none;
+    border: 2px solid var(--g-hair); border-radius: inherit;
+}
+/* the one you're looking at wears the active window's border: orange with the red
+   lining and a yellow glint, slowly going round (Hyprland's borderangle loop) */
+@property --g-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes g-round { to { --g-angle: 360deg; } }
+#main-view::after {
+    border: 3px solid transparent;
+    background: conic-gradient(from var(--g-angle), var(--g-orange), var(--g-orange) 30%, var(--g-red) 45%,
+                var(--g-orange) 60%, var(--g-orange2) 80%, var(--g-orange)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: g-round 12s linear infinite;
+}
+
+/* page headers: poster title with a hard ink shadow */
+.main-entityHeader-title h1, .main-entityHeader-title span, .main-entityHeader-title {
+    font-weight: 900 !important;
+    text-shadow: 4px 4px 0 var(--g-ink);
+    letter-spacing: -.01em;
+}
+.main-topBar-background { background-color: var(--g-bg1) !important; }
+
+/* ── cards: hovered card = yellow sticker ──────────────────────────────── */
+:is(.main-card-card, [data-encore-id="card"]) {
+    border-radius: 18px !important;
+    border: 2px solid transparent;
+    transition: background-color .12s, transform .12s, box-shadow .12s !important;
+}
+:is(.main-card-card, [data-encore-id="card"]):hover, :is(.main-card-card, [data-encore-id="card"]):focus-within {
+    background-color: var(--g-yellow) !important;
+    border-color: var(--g-ink);
+    box-shadow: 4px 4px 0 var(--g-ink);
+    transform: translate(-1px, -1px);
+}
+:is(.main-card-card, [data-encore-id="card"]):hover, :is(.main-card-card, [data-encore-id="card"]):hover *,
+:is(.main-card-card, [data-encore-id="card"]):focus-within, :is(.main-card-card, [data-encore-id="card"]):focus-within * {
+    --text-base: var(--g-ink) !important;
+    --text-subdued: #5a2f12 !important;
+    --essential-subdued: #5a2f12 !important;
+    color: var(--g-ink);
+}
+:is(.main-card-card, [data-encore-id="card"]) img, :is(.main-card-card, [data-encore-id="card"]) [class*="image"] { border-radius: 12px !important; }
+
+/* play buttons: orange sticker, ink edge, hard shadow */
+[data-testid="play-button"] > span, [data-testid="play-button"] [class*="button-primary__inner"],
+.main-card-PlayButtonContainer button > span {
+    background-color: var(--g-orange) !important;
+    color: var(--g-ink) !important;
+    border: 2px solid var(--g-ink);
+    box-shadow: 3px 3px 0 var(--g-ink);
+}
+
+/* ── track lists ───────────────────────────────────────────────────────── */
+.main-trackList-trackListRow { border-radius: 12px !important; }
+.main-trackList-trackListRow:hover { background-color: rgba(255, 244, 230, .07) !important; }
+.main-trackList-selected, .main-trackList-selected:hover {
+    background-color: rgba(251, 154, 44, .22) !important;
+    box-shadow: inset 0 0 0 2px var(--g-orange);
+}
+.main-trackList-trackListHeaderRow { border-bottom: 2px dashed rgba(227, 194, 140, .35) !important; }
+
+/* ── the player: a stitched pocket, Gigi peeking over the edge ─────────── */
+*:has(> [data-testid="now-playing-bar"]) { background: transparent !important; }
+[data-testid="now-playing-bar"] {
+    position: relative;
+    background-color: var(--g-bg1) !important;
+    border-radius: 20px !important;
+    box-shadow: inset 0 0 0 2px var(--g-hair);
+    outline: 2px dashed rgba(227, 194, 140, .45);
+    outline-offset: -7px;
+}
+[data-testid="now-playing-bar"]::after {
+    content: ""; position: absolute; pointer-events: none; z-index: 60;
+    right: 24%; bottom: calc(100% - 4px);
+    width: 125px; height: 60px;
+    background: var(--gigi-peek) center bottom / contain no-repeat;
+    clip-path: inset(0 0 4px 0);
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .25s, clip-path .45s, transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+/* playing: she peeks over the pocket; paused: she ducks, only the ahoge and ears stay out */
+body.grem-playing [data-testid="now-playing-bar"]::after { opacity: 1; transform: none; }
+body.grem-paused [data-testid="now-playing-bar"]::after { opacity: 1; transform: translateY(22px); clip-path: inset(0 0 26px 0); }
+[data-testid="now-playing-widget"] img, [data-testid="now-playing-widget-v2"] img {
+    border-radius: 12px !important;
+    outline: 2px solid var(--g-ink);
+}
+/* the pocket's seam is the red hood lining */
+[data-testid="now-playing-bar"] { box-shadow: inset 0 0 0 2px var(--g-hair), inset 0 0 0 4px var(--g-red) !important; }
+
+/* play/pause = yellow sticker */
+[data-testid="control-button-playpause"] > span {
+    background-color: var(--g-yellow) !important;
+    color: var(--g-ink) !important;
+    border: 2px solid var(--g-ink) !important;
+    box-shadow: 3px 3px 0 var(--g-ink) !important;
+}
+[data-testid="control-button-playpause"] svg { fill: var(--g-ink) !important; }
+[data-testid="control-button-playpause"]:active > span { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--g-ink) !important; }
+
+/* progress + volume: orange thread, yellow bead */
+.progress-bar {
+    --fg-color: var(--g-orange) !important;
+    --bg-color: var(--g-bg3) !important;
+    --is-active-fg-color: var(--g-yellow) !important;
+}
+.x-progressBar-fillColor, .x-progressBar-progressFillColor { background-color: var(--g-orange) !important; }
+.progress-bar__slider {
+    background-color: var(--g-yellow) !important;
+    border: 2px solid var(--g-ink);
+    width: 14px !important; height: 14px !important;
+}
+
+/* ── menus, tooltips, scrollbars ───────────────────────────────────────── */
+[role="menu"], [role="dialog"] > div[class*="ontext"] {
+    background-color: var(--g-bg2) !important;
+    border: 2px solid var(--g-ink) !important;
+    border-radius: 16px !important;
+    box-shadow: 4px 4px 0 var(--g-ink) !important;
+}
+[role="menu"] [role="menuitem"]:hover, [role="menu"] button:hover {
+    background-color: var(--g-yellow) !important; color: var(--g-ink) !important;
+}
+[role="menu"] [role="menuitem"]:hover *, [role="menu"] button:hover * { color: var(--g-ink) !important; fill: var(--g-ink) !important; }
+[role="tooltip"] {
+    background-color: var(--g-cream) !important; color: var(--g-ink) !important;
+    border: 2px solid var(--g-ink); border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--g-ink);
+}
+.os-scrollbar-handle {
+    background: rgba(251, 154, 44, .30) !important;
+    border-radius: 999px !important;
+}
+.os-scrollbar-handle:hover, .os-scrollbar-handle.active { background: var(--g-orange) !important; }
+::-webkit-scrollbar-thumb { background: rgba(251, 154, 44, .55); border-radius: 999px; }
+
+/* chips / pills (library filters, home tabs) */
+button[role="checkbox"] > span, button[aria-checked] > span { border-radius: 999px !important; }
+button[aria-checked="true"] > span, button[role="checkbox"][aria-checked="true"] > span {
+    background-color: var(--g-pink) !important; color: var(--g-ink) !important;
+    border: 2px solid var(--g-ink);
+}

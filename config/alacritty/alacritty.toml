@@ -1,0 +1,88 @@
+# gremurin — alacritty (same palette and font as kitty)
+
+[general]
+live_config_reload = true
+
+[env]
+TERM = "xterm-256color"
+
+[window]
+padding = { x = 16, y = 14 }
+dynamic_padding = true
+decorations = "None"
+opacity = 0.92
+blur = true
+title = "alacritty"
+dynamic_title = true
+
+[font]
+size = 12.0
+normal = { family = "ComicShannsMono Nerd Font", style = "Regular" }
+bold = { family = "ComicShannsMono Nerd Font", style = "Bold" }
+italic = { family = "ComicShannsMono Nerd Font", style = "Regular" }
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+unfocused_hollow = true
+
+[selection]
+save_to_clipboard = true
+
+[bell]
+duration = 150
+color = "#ff4f6d"
+
+[colors]
+draw_bold_text_with_bright_colors = false
+
+[colors.primary]
+foreground = "#fff4e6"
+background = "#1c130e"
+
+[colors.cursor]
+text = "#0d0d10"
+cursor = "#fb9a2c"
+
+[colors.selection]
+text = "#0d0d10"
+background = "#ffcf3f"
+
+[colors.search.matches]
+foreground = "#0d0d10"
+background = "#ff8fab"
+
+[colors.search.focused_match]
+foreground = "#0d0d10"
+background = "#fb9a2c"
+
+[colors.hints.start]
+foreground = "#0d0d10"
+background = "#ffcf3f"
+
+[colors.hints.end]
+foreground = "#0d0d10"
+background = "#ffc06a"
+
+[colors.footer_bar]
+foreground = "#0d0d10"
+background = "#fb9a2c"
+
+[colors.normal]
+black   = "#2b1d16"
+red     = "#ff4f6d"
+green   = "#a8d672"
+yellow  = "#ffcf3f"
+blue    = "#7fa6e8"
+magenta = "#ff8fab"
+cyan    = "#7fd6c2"
+white   = "#e8d5c0"
+
+[colors.bright]
+black   = "#5a3a28"
+red     = "#ff6b8e"
+green   = "#c4e89a"
+yellow  = "#ffe28a"
+blue    = "#a9c4f5"
+magenta = "#ffb3c7"
+cyan    = "#a8e8d9"
+white   = "#fff4e6"

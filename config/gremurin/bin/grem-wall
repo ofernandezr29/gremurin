@@ -1,0 +1,26 @@
+#!/bin/sh
+# wallpaper helper (awww / swww)
+#   grem-wall restore | next | toggle | set FILE
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/gremurin/wallpapers"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/gremurin"
+mkdir -p "$state"
+cur=$(cat "$state/wallpaper" 2>/dev/null || echo "$dir/gigi-callejon.jpg")
+ww=$(command -v awww || command -v swww)
+[ -n "$ww" ] || { notify-send "gremurin" "install awww or swww for wallpapers"; exit 1; }
+"$ww" query >/dev/null 2>&1 || { "$ww-daemon" >/dev/null 2>&1 & sleep 0.4; }
+
+set_wall() {
+    echo "$1" > "$state/wallpaper"
+    "$ww" img "$1" --transition-type grow --transition-pos top-left \
+        --transition-duration 1.2 --transition-fps 60 --transition-bezier .34,1.56,.64,1
+}
+case "${1:-restore}" in
+    restore) set_wall "$cur" ;;
+    set)     set_wall "$2" ;;
+    next)
+        next=$(ls "$dir"/*.png "$dir"/*.jpg 2>/dev/null | awk -v c="$cur" 'f{print;exit} $0==c{f=1}')
+        [ -n "$next" ] || next=$(ls "$dir"/*.png "$dir"/*.jpg 2>/dev/null | head -1)
+        set_wall "$next" ;;
+    toggle)
+        case "$cur" in *night*) set_wall "$dir/gremurin-day.png" ;; *) set_wall "$dir/gremurin-night.png" ;; esac ;;
+esac

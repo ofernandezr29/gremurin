@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""¿Está Gigi en directo? Mira la página /live de su canal de YouTube y escribe una línea JSON:
+  {"state": "live" | "upcoming" | "none" | "error", "url": ..., "title": ..., "start": epoch}
+La usa la chapa de la barra cada pocos minutos. Sin API ni claves: solo lee la página pública."""
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from datetime import datetime
+
+CHANNEL = "UCDHABijvPBnJm7F-KlNME3w"          # Gigi Murin Ch. hololive (@holoen_gigimurin)
+LIVE = f"https://www.youtube.com/channel/{CHANNEL}/live"
+STREAMS = f"https://www.youtube.com/channel/{CHANNEL}/streams"
+
+
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "gremurin",
+                     "gigi-live.json")
+
+
+def out(**kw):
+    kw.setdefault("url", STREAMS)
+    line = json.dumps(kw, ensure_ascii=False)
+    print(line)
+    # also leave it on disk for other readers (the GremSync Discord plugin)
+    if kw.get("state") != "error":
+        try:
+            os.makedirs(os.path.dirname(STATE), exist_ok=True)
+            kw["checked"] = int(time.time())
+            with open(STATE + ".tmp", "w") as f:
+                json.dump(kw, f, ensure_ascii=False)
+            os.replace(STATE + ".tmp", STATE)
+        except OSError:
+            pass
+    sys.exit(0)
+
+
+try:
+    req = urllib.request.Request(LIVE, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+        "Accept-Language": "en", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+except Exception as e:  # sin red, YouTube caído…
+    out(state="error", error=str(e)[:120])
+
+canon = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+if not canon or "watch?v=" not in canon.group(1):
+    out(state="none")                         # /live sin directo ni programado → página del canal
+owner = re.search(r'"videoDetails":\{"videoId":"[^"]+","title":"(?:[^"\\]|\\.)*","lengthSeconds":"\d+","channelId":"([^"]+)"', html)
+if owner and owner.group(1) != CHANNEL:
+    out(state="none")
+title = re.search(r'"videoDetails":\{"videoId":"[^"]+","title":"((?:[^"\\]|\\.)*)"', html)
+title = json.loads(f'"{title.group(1)}"') if title else ""
+lbd = re.search(r'"liveBroadcastDetails":\{([^}]*)\}', html)
+details = json.loads("{" + lbd.group(1) + "}") if lbd else {}
+start = 0
+sched = re.search(r'"scheduledStartTime":"(\d+)"', html)
+if sched:
+    start = int(sched.group(1))
+elif details.get("startTimestamp"):
+    try:
+        start = int(datetime.fromisoformat(details["startTimestamp"]).timestamp())
+    except ValueError:
+        pass
+upcoming = '"isUpcoming":true' in html
+if details.get("isLiveNow") or '"isLiveNow":true' in html or ('"isLive":true' in html and not upcoming):
+    state = "live"
+elif upcoming:
+    state = "upcoming"
+else:
+    state = "none"
+out(state=state, url=canon.group(1), title=title, start=start)

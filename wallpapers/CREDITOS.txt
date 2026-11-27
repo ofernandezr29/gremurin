@@ -1,0 +1,9 @@
+gigi-*.jpg: fan art of Gigi Murin found on wallhaven.cc (search "gigi murin"),
+cropped to 16:10. Personal use only; credit belongs to the original artists:
+  gigi-callejon  https://wallhaven.cc/w/9oglmd
+  gigi-punos     https://wallhaven.cc/w/k8dq77
+  gigi-atardecer https://wallhaven.cc/w/rrv6oq
+  gigi-zumito    https://wallhaven.cc/w/kxmdk7
+  gigi-asoma     https://wallhaven.cc/w/lymp7l
+  gigi-otono     https://wallhaven.cc/w/1qjevg
+  gigi-youtube.jpg (assets/gigi) = official pfp of her YouTube channel (yt3.googleusercontent.com, og:image of /channel/UCDHABijvPBnJm7F-KlNME3w)

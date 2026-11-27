@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Gremurin
+Description=Gigi Murin login — the grem guards the door
+Author=shadow33
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=gremurin
+Theme-API=2.0
+QtVersion=6

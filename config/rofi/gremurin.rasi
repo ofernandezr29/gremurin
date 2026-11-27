@@ -1,0 +1,205 @@
+/* gremurin launcher — Gigi peeks over it with her hands on the top edge
+   (cut out of fan art, assets/gigi); under the hood strip hangs the edge of
+   her hood: silver zipper + jagged teeth; apps are stickers in a grid. */
+* {
+    bg0: #121315; bg1: #1c1d21; bg2: #2a2b31; hair: #5a3a28; caramel: #e3c28c;
+    cream: #fff4e6; muted: #a8a4a6; ink: #0d0d10;
+    orange: #fb9a2c; orange2: #ffc06a; cuff: #e0831c; yellow: #ffcf3f; rose: #ff4f6d; pink: #ff8fab;
+    red: #c8172f; silver: #c9ccd3;
+
+    font: "Gluten SemiBold 11";
+    background-color: transparent;
+    text-color: @cream;
+    margin: 0; padding: 0; spacing: 0;
+}
+
+window {
+    location: north;
+    anchor: north;
+    y-offset: 58px;
+    width: 720px;
+    border: 0;
+    background-color: transparent;
+}
+
+mainbox {
+    orientation: vertical;
+    children: [ peek, panel ];
+}
+
+/* Gigi, peeking: an empty box the size of the picture */
+peek {
+    expand: false;
+    padding: 75px 0;
+    background-image: url("~/.config/gremurin/gigi/rofi-peek.png", width);
+}
+
+panel {
+    orientation: vertical;
+    border: 3px;
+    border-color: @ink;
+    border-radius: 22px;
+    background-color: @bg1;
+    children: [ hood, zip, body, sockstripe, sock ];
+}
+
+/* ---- header: a strip of her hood (orange, X tape, little fang tag) ---- */
+hood {
+    orientation: horizontal;
+    expand: false;
+    background-color: @orange;
+    border-radius: 19px 19px 0 0;
+    padding: 10px 22px 6px 22px;
+    children: [ hood-text, textbox-tape ];
+}
+hood-text {
+    orientation: vertical;
+    expand: true;
+    vertical-align: 0.5;
+    children: [ textbox-hello, textbox-sub ];
+}
+textbox-hello {
+    expand: false;
+    str: "gi murin!";
+    text-color: @ink;
+    font: "Gluten Black 24";
+}
+textbox-sub {
+    expand: false;
+    str: "what are we breaking today?";
+    text-color: @red;
+    font: "Gluten Bold 11";
+}
+textbox-tape {
+    expand: false;
+    str: "✖";
+    text-color: #1a1a1e;
+    font: "DejaVu Sans Bold 30";
+    vertical-align: 0.5;
+    padding: 0 6px 0 0;
+}
+
+/* the hood's edge: zipper + jagged teeth hanging over the body */
+zip {
+    expand: false;
+    padding: 10px 0;
+    background-image: url("~/.config/gremurin/gigi/rofi-zip.png", width);
+}
+
+/* ---- body ---- */
+body {
+    orientation: vertical;
+    padding: 6px 18px 12px 18px;
+    spacing: 14px;
+    children: [ top, listview ];
+}
+top {
+    orientation: horizontal;
+    spacing: 10px;
+    expand: false;
+    children: [ inputbar, mode-switcher ];
+}
+inputbar {
+    padding: 7px 14px;
+    spacing: 10px;
+    border: 2px;
+    border-color: @ink;
+    border-radius: 999px;
+    background-color: @cream;
+    children: [ icon-search, entry ];
+}
+icon-search {
+    expand: false;
+    filename: "system-search";
+    size: 18px;
+    vertical-align: 0.5;
+}
+entry {
+    placeholder: "busca una app…";
+    placeholder-color: #a8a4a6;
+    text-color: @ink;
+    cursor-color: @rose;
+    font: "Gluten Bold 13";
+    vertical-align: 0.5;
+}
+mode-switcher { expand: false; spacing: 6px; }
+button {
+    padding: 6px 12px;
+    border: 2px;
+    border-color: @ink;
+    border-radius: 999px;
+    background-color: @bg2;
+    text-color: @muted;
+    font: "Gluten Bold 10";
+    vertical-align: 0.5;
+}
+button selected { background-color: @orange; text-color: @ink; }
+
+/* apps as stickers in a grid */
+listview {
+    columns: 6;
+    lines: 3;
+    flow: horizontal;
+    fixed-height: true;
+    fixed-columns: true;
+    scrollbar: false;
+    spacing: 8px;
+    cycle: true;
+}
+element {
+    orientation: vertical;
+    padding: 9px 6px 7px 6px;
+    spacing: 7px;
+    border: 2px;
+    border-color: transparent;
+    border-radius: 18px;
+    text-color: @cream;
+}
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @cream; }
+element selected.normal {
+    background-color: @yellow;
+    text-color: @ink;
+    border: 2px 4px 4px 2px;          /* heavier bottom-right edge = the hard sticker shadow */
+    border-color: @ink;
+}
+element normal.active, element alternate.active { background-color: @bg2; }
+element normal.urgent, element alternate.urgent { text-color: @rose; }
+element-icon { size: 40px; horizontal-align: 0.5; }
+element-text {
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    text-color: inherit;
+    font: "Gluten Bold 10";
+}
+
+/* windows / run modes read better as a list */
+listview.window, listview.run { columns: 1; lines: 7; }
+
+message { padding: 8px 12px; margin: 0 18px; border-radius: 12px; background-color: @bg2; }
+textbox { text-color: @cream; }
+
+/* sock stripes + black cuff with the hint at the bottom */
+sockstripe {
+    expand: false;
+    padding: 7px 0;
+    background-image: url("~/.config/gremurin/gigi/rofi-sock.png", width);
+}
+sock {
+    orientation: horizontal;
+    expand: false;
+    background-color: @ink;
+    border-radius: 0 0 19px 19px;
+    padding: 8px 20px;
+    children: [ textbox-huh, textbox-keys ];
+}
+textbox-huh {
+    str: "huh? but it was funny!";
+    text-color: @yellow;
+    font: "Gluten Bold 10";
+}
+textbox-keys {
+    expand: false;
+    str: "enter abrir · tab cambiar · esc cerrar";
+    text-color: @muted;
+    font: "Gluten Bold 10";
+}

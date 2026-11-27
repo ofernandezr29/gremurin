@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Puente entre Spotify (la extensión «letras» de spicetify) y la barra.
+
+Escucha en 127.0.0.1:47389. La extensión manda la línea de la letra que suena
+(POST /linea, JSON {"text", "uri", "playing"}) y este proceso la escribe como una
+línea JSON por stdout, que es lo que lee la barra (Hub.qml lo arranca y lo lee).
+Solo acepta peticiones que vengan de Spotify (Origin xpui.app.spotify.com) o sin
+Origin (CosmosAsync, que va por dentro del cliente)."""
+import json
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = 47389
+ORIGINS = {"https://xpui.app.spotify.com"}
+
+
+class H(BaseHTTPRequestHandler):
+    def _cors(self):
+        o = self.headers.get("Origin")
+        if o in ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def _ok_origin(self):
+        o = self.headers.get("Origin")
+        return o is None or o in ORIGINS
+
+    def do_OPTIONS(self):
+        self.send_response(204 if self._ok_origin() else 403)
+        self._cors()
+        self.end_headers()
+
+    def do_GET(self):
+        self.send_response(200 if self.path == "/ping" else 404)
+        self._cors()
+        self.end_headers()
+        if self.path == "/ping":
+            self.wfile.write(b"grem")
+
+    def do_POST(self):
+        if not self._ok_origin() or self.path != "/linea":
+            self.send_response(403)
+            self.end_headers()
+            return
+        n = min(int(self.headers.get("Content-Length") or 0), 4096)
+        try:
+            d = json.loads(self.rfile.read(n) or b"{}")
+            msg = {
+                "text": str(d.get("text") or "")[:300],
+                "uri": str(d.get("uri") or "")[:120],
+                "playing": bool(d.get("playing")),
+            }
+        except Exception:
+            self.send_response(400)
+            self.end_headers()
+            return
+        print(json.dumps(msg, ensure_ascii=False), flush=True)
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
+
+    def log_message(self, *a):  # quiet
+        pass
+
+
+if __name__ == "__main__":
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    except OSError as e:
+        print(json.dumps({"error": str(e)}), flush=True)
+        sys.exit(1)
+    srv.daemon_threads = True
+    srv.serve_forever()

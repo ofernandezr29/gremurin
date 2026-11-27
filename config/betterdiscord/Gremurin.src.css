@@ -1,0 +1,547 @@
+/**
+ * @name Gremurin
+ * @author shadow33
+ * @description Gigi's hoodie for Discord, as in gremurin's Hyprland bar: orange hood title bar with stitch, X tape patch, silver zipper and jagged teeth, charcoal patches with the red hood lining, yellow sticker picks with hard ink shadows, Gigi peeking over the chat box. Palette from gremurin's Theme.qml.
+ * @version 2.0.0
+ */
+
+/* SOURCE FILE — scripts/make-betterdiscord.py turns it into Gremurin.theme.css. */
+
+:root, .theme-dark, .theme-light, .theme-darker, .theme-midnight,
+.visual-refresh, .visual-refresh.theme-dark, .visual-refresh.theme-light, .visual-refresh.theme-darker, .visual-refresh.theme-midnight {
+  --g-bg0: #121315; --g-bg1: #1c1d21; --g-bg2: #2a2b31; --g-bg3: #33353c;
+  --g-hair: #5a3a28; --g-caramel: #e3c28c; --g-red: #c8172f; --g-silver: #c9ccd3; --g-blonde: #f3d9a4;
+  --g-cream: #fff4e6; --g-muted: #a8a4a6; --g-ink: #0d0d10; --g-ink-soft: #5a2f12;
+  --g-orange: #fb9a2c; --g-orange2: #ffc06a; --g-cuff: #e0831c;
+  --g-yellow: #ffcf3f; --g-rose: #ff4f6d; --g-pink: #ff8fab; --g-lime: #a8d672;
+  --g-font: "Gluten", "Fredoka", sans-serif;
+  /* message text in Gluten gets tiring in long chats; set this to var(--g-font) if you want it everywhere */
+  --g-read: "Fredoka", "gg sans", sans-serif;
+  --g-line: 2px solid var(--g-ink);
+  --g-shadow: 3px 3px 0 var(--g-ink);
+  /* ink disappears on charcoal, so stickers lying on it cast an orange shadow */
+  --g-pop: 3px 3px 0 var(--g-orange);
+  --gigi-peek: url("@GIGI_PEEK@");
+  --hood-hem: url("@HOOD_HEM@");
+  --hood-patch: url("@HOOD_PATCH@");
+
+  /* fonts */
+  --font-primary: var(--g-read) !important;
+  --font-display: var(--g-font) !important;
+  --font-headline: var(--g-font) !important;
+  --font-code: "ComicShannsMono Nerd Font", "JetBrains Mono", monospace !important;
+
+  /* classic variables */
+  --background-primary: var(--g-bg1) !important;
+  --background-secondary: var(--g-bg1) !important;
+  --background-secondary-alt: var(--g-bg2) !important;
+  --background-tertiary: var(--g-bg0) !important;
+  --background-accent: var(--g-orange) !important;
+  --background-floating: var(--g-bg2) !important;
+  --background-nested-floating: var(--g-bg3) !important;
+  --background-mobile-primary: var(--g-bg1) !important;
+  --background-mobile-secondary: var(--g-bg1) !important;
+  --background-modifier-hover: rgba(255, 244, 230, .06) !important;
+  --background-modifier-active: rgba(251, 154, 44, .18) !important;
+  --background-modifier-selected: rgba(251, 154, 44, .22) !important;
+  --background-modifier-accent: rgba(227, 194, 140, .18) !important;
+  --background-message-hover: rgba(255, 244, 230, .035) !important;
+  --background-mentioned: rgba(255, 79, 109, .10) !important;
+  --background-mentioned-hover: rgba(255, 79, 109, .15) !important;
+  --channeltextarea-background: var(--g-bg2) !important;
+  --modal-background: var(--g-bg1) !important;
+  --modal-footer-background: var(--g-bg2) !important;
+  --input-background: var(--g-bg0) !important;
+  --deprecated-card-bg: var(--g-bg2) !important;
+  --scrollbar-thin-thumb: rgba(251, 154, 44, .45) !important;
+  --scrollbar-thin-track: transparent !important;
+  --scrollbar-auto-thumb: rgba(251, 154, 44, .45) !important;
+  --scrollbar-auto-track: transparent !important;
+
+  --text-normal: var(--g-cream) !important;
+  --text-muted: var(--g-muted) !important;
+  --text-link: var(--g-orange2) !important;
+  --text-positive: var(--g-lime) !important;
+  --text-danger: var(--g-rose) !important;
+  --text-warning: var(--g-yellow) !important;
+  --text-brand: var(--g-orange) !important;
+  --header-primary: var(--g-cream) !important;
+  --header-secondary: var(--g-muted) !important;
+  --channels-default: var(--g-muted) !important;
+  --channel-icon: var(--g-muted) !important;
+  --interactive-normal: var(--g-muted) !important;
+  --interactive-hover: var(--g-cream) !important;
+  --interactive-active: var(--g-cream) !important;
+  --interactive-muted: var(--g-hair) !important;
+
+  --brand-experiment: var(--g-orange) !important;
+  --brand-500: var(--g-orange) !important;
+  --brand-560: var(--g-cuff) !important;
+  --brand-600: var(--g-cuff) !important;
+  --brand-260: var(--g-orange2) !important; --brand-360: var(--g-orange2) !important; --brand-400: var(--g-orange2) !important;
+  --brand-experiment-500: var(--g-orange) !important;
+  --brand-experiment-560: var(--g-cuff) !important;
+  --blurple-50: var(--g-orange) !important;
+  --mention-foreground: var(--g-pink) !important;
+  --mention-background: rgba(255, 79, 109, .22) !important;
+  --info-warning-foreground: var(--g-yellow) !important;
+  --info-help-foreground: var(--g-orange2) !important;
+  --text-feedback-info: var(--g-orange2) !important;
+  --status-positive: var(--g-lime) !important;
+  --status-danger: var(--g-rose) !important;
+  --status-warning: var(--g-yellow) !important;
+  --green-360: var(--g-lime) !important;
+  --red-400: var(--g-rose) !important;
+
+  /* visual refresh variables */
+  --background-base-lowest: var(--g-bg0) !important;
+  --background-base-lower: var(--g-bg1) !important;
+  --background-base-low: var(--g-bg1) !important;
+  --background-surface-high: var(--g-bg2) !important;
+  --background-surface-higher: var(--g-bg2) !important;
+  --background-surface-highest: var(--g-bg3) !important;
+  --bg-base-primary: var(--g-bg1) !important;
+  --bg-base-secondary: var(--g-bg1) !important;
+  --bg-base-tertiary: var(--g-bg0) !important;
+  --bg-surface-raised: var(--g-bg2) !important;
+  --bg-surface-overlay: var(--g-bg2) !important;
+  --bg-overlay-1: var(--g-bg1) !important;
+  --bg-overlay-2: var(--g-bg1) !important;
+  --bg-overlay-3: var(--g-bg1) !important;
+  --bg-overlay-4: var(--g-bg2) !important;
+  --bg-overlay-5: var(--g-bg2) !important;
+  --bg-overlay-6: var(--g-bg2) !important;
+  --bg-overlay-chat: var(--g-bg1) !important;
+  --bg-overlay-app-frame: var(--g-bg0) !important;
+  --bg-mod-faint: rgba(255, 244, 230, .05) !important;
+  --bg-mod-subtle: rgba(255, 244, 230, .08) !important;
+  --bg-mod-strong: rgba(251, 154, 44, .22) !important;
+  --bg-brand: var(--g-orange) !important;
+  --chat-background-default: var(--g-bg1) !important;
+  --chat-input-container-background: var(--g-bg2) !important;
+  --app-frame-background: var(--g-bg0) !important;
+  --app-frame-border: var(--g-hair) !important;
+  --border-subtle: rgba(227, 194, 140, .22) !important;
+  --border-faint: rgba(227, 194, 140, .12) !important;
+  --border-normal: rgba(227, 194, 140, .35) !important;
+  --border-strong: var(--g-hair) !important;
+  --text-default: var(--g-cream) !important;
+  --text-strong: var(--g-cream) !important;
+  --text-subtle: var(--g-muted) !important;
+  --text-primary: var(--g-cream) !important;
+  --text-secondary: var(--g-muted) !important;
+  --text-tertiary: var(--g-muted) !important;
+  --icon-default: var(--g-muted) !important;
+  --icon-strong: var(--g-cream) !important;
+  --icon-muted: var(--g-hair) !important;
+  --icon-subtle: var(--g-caramel) !important;
+  --custom-channel-members-bg: var(--g-bg1) !important;
+
+  /* buttons and controls */
+  --control-brand-foreground: var(--g-orange) !important;
+  --control-brand-foreground-new: var(--g-orange) !important;
+  --button-filled-brand-background: var(--g-orange) !important;
+  --button-filled-brand-background-hover: var(--g-yellow) !important;
+  --button-filled-brand-background-active: var(--g-cuff) !important;
+  --button-filled-brand-text: var(--g-ink) !important;
+  --button-filled-brand-text-hover: var(--g-ink) !important;
+  --redesign-button-primary-background: var(--g-orange) !important;
+  --redesign-button-primary-hover-background: var(--g-yellow) !important;
+  --redesign-button-primary-pressed-background: var(--g-cuff) !important;
+  --redesign-button-primary-text: var(--g-ink) !important;
+  --control-primary-background-default: var(--g-orange) !important;
+  --control-primary-background-hover: var(--g-yellow) !important;
+  --control-primary-background-active: var(--g-cuff) !important;
+  --control-primary-text-default: var(--g-ink) !important;
+  --control-primary-text-hover: var(--g-ink) !important;
+  --control-primary-text-active: var(--g-ink) !important;
+  --control-brand-background-default: var(--g-orange) !important;
+  --control-brand-background-hover: var(--g-yellow) !important;
+  --input-placeholder-text: var(--g-muted) !important;
+  --input-placeholder-text-default: var(--g-muted) !important;
+  --text-placeholder: var(--g-muted) !important;
+}
+
+/* ── base type ──────────────────────────────────────────────────────────── */
+body { background: var(--g-bg0) !important; }
+body, input, textarea, button, select { font-family: var(--g-read) !important; }
+/* the handwritten bits: titles, channel/server names, usernames, headings */
+h1, h2, h3, [class*="title_"], [class*="name_"], [class*="username_"], [class*="headerText_"],
+[class*="channelName_"], [class*="sidebar_"] header, [class*="membersGroup_"], [class*="defaultColor_"][class*="heading"] {
+  font-family: var(--g-font) !important;
+}
+::selection { background: var(--g-orange); color: var(--g-ink); }
+code, pre, [class*="codeBlock"] { font-family: var(--font-code) !important; }
+input::placeholder, [class*="placeholder_"] { color: var(--g-muted) !important; opacity: 1 !important; }
+
+/* window floor: charcoal with a faint dot grid (shows in the gaps between patches) */
+[class^="base_"], [class*=" base_"], [class*="app_"] > [class*="bg_"] {
+  background-color: var(--g-bg0) !important;
+  background-image: radial-gradient(rgba(227, 194, 140, .10) 1px, transparent 1.3px) !important;
+  background-size: 18px 18px !important;
+}
+
+/* ── the hood: the top title bar ────────────────────────────────────────── */
+/* the grid row follows this variable, so the hood gets 10px extra for the hem */
+:root { --custom-app-top-bar-height: 54px !important; }
+[class*="base_"] > [class^="bar_"] {
+  position: relative;
+  /* orange band + the X tape patch; the bottom 14px stay open so the floor shows between the teeth */
+  background: var(--hood-patch) left 68px top 4px / 66px 28px no-repeat,
+              linear-gradient(var(--g-orange) calc(100% - 17px), transparent 0) !important;
+  padding-bottom: 20px;
+  box-sizing: border-box;
+  --icon-default: var(--g-ink) !important;
+  --icon-strong: var(--g-ink) !important;
+  --interactive-normal: var(--g-ink) !important;
+  --interactive-hover: var(--g-ink) !important;
+  --text-default: var(--g-ink) !important;
+  --text-normal: var(--g-ink) !important;
+  --text-muted: var(--g-ink-soft) !important;
+  --header-primary: var(--g-ink) !important;
+  color: var(--g-ink) !important;
+}
+[class*="base_"] > [class^="bar_"] [class*="title_"] { color: var(--g-ink) !important; font-weight: 700 !important; }
+/* lift the title and buttons off the stitch line */
+[class*="base_"] > [class^="bar_"] > * { margin-top: -8px; }
+[class*="base_"] > [class^="bar_"] svg { color: var(--g-ink) !important; }
+/* stitch line along the hem */
+[class*="base_"] > [class^="bar_"]::before {
+  content: ""; position: absolute; left: 140px; right: 14px; bottom: 20px; height: 0;
+  border-top: 2px dashed rgba(13, 13, 16, .38);
+  pointer-events: none;
+}
+/* the hood's edge: silver zipper with the jagged teeth hanging under it */
+[class*="base_"] > [class^="bar_"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 22px;
+  background: var(--hood-hem) left top / auto 22px repeat-x;
+  pointer-events: none; z-index: 5;
+}
+[class*="base_"] > [class^="bar_"] [class*="winButton_"] { height: 32px !important; }
+/* the title bar's buttons (inbox, help, window controls) as little pins */
+[class*="base_"] > [class^="bar_"] [class*="trailing_"] [role="button"]:hover,
+[class*="base_"] > [class^="bar_"] [class*="winButton_"]:hover {
+  background: var(--g-yellow) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px var(--g-ink);
+}
+[class*="base_"] > [class^="bar_"] [class*="winButtonClose"]:hover { background: var(--g-rose) !important; }
+
+/* ── server list: round stickers ────────────────────────────────────────── */
+nav[class*="guilds_"] { background: transparent !important; }
+nav[class*="guilds_"] [class*="blobContainer_"] foreignObject,
+nav[class*="guilds_"] [class*="childWrapper_"] { border-radius: 50% !important; }
+nav[class*="guilds_"] [class*="childWrapper_"] { background: var(--g-bg2) !important; color: var(--g-cream) !important; }
+nav[class*="guilds_"] [class*="selected_"] [class*="childWrapper_"],
+nav[class*="guilds_"] [class*="childWrapper_"]:hover { background: var(--g-orange) !important; color: var(--g-ink) !important; }
+nav[class*="guilds_"] [class*="pill_"] [class*="item_"] { background: var(--g-orange) !important; }
+nav[class*="guilds_"] [class*="lowerBadge_"] [class*="numberBadge_"],
+[class*="numberBadge_"] { background: var(--g-rose) !important; color: var(--g-cream) !important; box-shadow: 0 0 0 2px var(--g-ink); }
+nav[class*="guilds_"] [class*="guildSeparator_"] {
+  background: none !important; height: 0 !important;
+  border-top: 2px dashed rgba(227, 194, 140, .45);
+}
+/* folders: a felt pouch */
+nav[class*="guilds_"] [class*="folderGroupBackground_"], nav[class*="guilds_"] [class*="expandedFolderBackground_"] {
+  background: var(--g-bg2) !important;
+  border: 2px dashed rgba(227, 194, 140, .35);
+}
+
+/* ── panels: sewn-on charcoal patches ──────────────────────────────────── */
+[class^="sidebar_"], [class*=" sidebar_"],
+[class^="chatContent_"], [class*=" chatContent_"], main[class*="chatContent"],
+[class*="membersWrap_"], [class*="profilePanel_"],
+[class*="page_"] > [class*="container_"], [class*="nowPlayingColumn_"] {
+  background: var(--g-bg1) !important;
+}
+[class^="sidebar_"], [class*=" sidebar_"] {
+  border: 2px solid var(--g-hair) !important;
+  border-radius: 20px 20px 20px 20px !important;
+  margin: 0 6px 6px 0 !important;
+  overflow: hidden;
+}
+/* the chat column = the one you're looking at: orange edge, like the active window */
+[class*="chat_"] > [class*="content_"], [class^="page_"] > [class*="chat_"], [class*="page_"] {
+  border-radius: 20px 0 0 0;
+}
+[class*="chat_"][class*="threadSidebarOpen_"], [class*="chat_"] {
+  background: var(--g-bg1) !important;
+}
+[class*="membersWrap_"], [class*="profilePanel_"] { border-left: 2px dashed rgba(227, 194, 140, .25) !important; }
+
+/* channel sidebar header (server name): a cream sticker label */
+[class^="sidebar_"] > nav > [class*="header_"], [class*=" sidebar_"] nav > header,
+[class^="sidebar_"] [class*="headerContent_"] {
+  font-weight: 700 !important;
+}
+[class^="sidebar_"] header[class*="header_"], [class*=" sidebar_"] header[class*="header_"] {
+  border-bottom: 2px dashed rgba(227, 194, 140, .35) !important;
+  box-shadow: none !important;
+}
+
+/* channel list: hovered = faint, selected = yellow sticker with a hard shadow */
+[class*="containerDefault_"] [class*="link_"],
+li[class*="channel_"] [class*="interactive_"], [class*="dm_"] [class*="interactive_"] {
+  border-radius: 12px !important;
+  transition: background-color .1s, transform .1s, box-shadow .1s;
+}
+[class*="modeSelected_"] [class*="link_"],
+li[class*="channel_"][class*="selected_"] [class*="interactive_"],
+[class*="dm_"][class*="selected_"] [class*="interactive_"],
+[class*="channel_"] [class*="interactiveSelected_"] {
+  background: var(--g-yellow) !important;
+  border: var(--g-line);
+  box-shadow: var(--g-pop);
+  transform: translate(-1px, -1px);
+  --channels-default: var(--g-ink) !important;
+  --channel-icon: var(--g-ink) !important;
+  --interactive-active: var(--g-ink) !important;
+  --interactive-normal: var(--g-ink) !important;
+  --text-normal: var(--g-ink) !important;
+  --text-default: var(--g-ink) !important;
+  --text-muted: var(--g-ink-soft) !important;
+  --header-primary: var(--g-ink) !important;
+  --header-secondary: var(--g-ink-soft) !important;
+  color: var(--g-ink) !important;
+}
+[class*="modeSelected_"] [class*="name_"], li[class*="selected_"] [class*="name_"],
+[class*="dm_"][class*="selected_"] [class*="name_"], [class*="interactiveSelected_"] [class*="name_"] { color: var(--g-ink) !important; }
+[class*="modeSelected_"] svg, li[class*="selected_"] [class*="interactive_"] svg { color: var(--g-ink) !important; }
+[class*="modeUnread_"] [class*="name_"] { color: var(--g-cream) !important; font-weight: 700; }
+[class*="unread_"][class*="unreadImportant_"], [class*="containerDefault_"] [class*="unread_"] { background: var(--g-orange) !important; }
+/* category labels: little stitched tags */
+[class*="containerDefault_"] [class*="mainContent_"] [class*="name_"] { letter-spacing: .04em; }
+
+/* ── user area: a sewn pocket at the bottom of the sidebar ──────────────── */
+section[class*="panels_"], [class^="panels_"], [class*=" panels_"] {
+  background: var(--g-bg2) !important;
+  border: 2px solid var(--g-hair) !important;
+  outline: 2px dashed rgba(227, 194, 140, .4);
+  outline-offset: -7px;
+  box-shadow: inset 0 0 0 2px var(--g-red);
+  border-radius: 18px !important;
+  margin: 8px !important;
+}
+[class*="panels_"] [class*="container_"] { background: transparent !important; }
+[class*="panels_"] [class*="avatarWrapper_"] img { outline: 2px solid var(--g-ink); border-radius: 50%; }
+
+/* ── chat ───────────────────────────────────────────────────────────────── */
+[class*="messageContent_"], [class*="markup_"] { color: var(--g-cream); }
+[class*="message_"][class*="mentioned_"] {
+  background: var(--background-mentioned) !important;
+  box-shadow: inset 3px 0 0 var(--g-rose);
+}
+[class*="message_"][class*="mentioned_"]::before { background: var(--g-rose) !important; }
+.mention, [class*="mention"][class*="wrapper_"] {
+  background: rgba(255, 79, 109, .22) !important;
+  color: var(--g-pink) !important;
+  border-radius: 6px;
+}
+.mention:hover { background: var(--g-rose) !important; color: var(--g-cream) !important; }
+[class*="divider_"][class*="isUnread_"] { border-color: var(--g-rose) !important; }
+[class*="divider_"][class*="isUnread_"] [class*="unreadPill_"], [class*="unreadPill_"] { background: var(--g-rose) !important; color: var(--g-cream) !important; }
+[class*="divider_"] [class*="content_"] { font-family: var(--g-font) !important; color: var(--g-caramel) !important; }
+[class*="divider_"]:not([class*="isUnread_"]) { border-top: 2px dashed rgba(227, 194, 140, .25) !important; }
+/* replies / jump bars */
+[class*="jumpToPresentBar_"], [class*="newMessagesBar_"] {
+  background: var(--g-orange) !important; color: var(--g-ink) !important;
+  border: var(--g-line); border-radius: 12px !important; box-shadow: 3px 3px 0 var(--g-yellow);
+}
+
+/* chat input: a stitched pocket, Gigi peeking over the edge */
+[class*="channelTextArea_"] { position: relative; overflow: visible !important; }
+[class*="channelTextArea_"] > [class*="scrollableContainer_"],
+form [class*="channelTextArea_"] [class*="scrollableContainer_"] {
+  background: var(--g-bg2) !important;
+  border: 2px solid var(--g-hair) !important;
+  border-radius: 18px !important;
+  outline: 2px dashed rgba(227, 194, 140, .35);
+  outline-offset: -6px;
+  transition: border-color .12s, box-shadow .12s;
+}
+[class*="channelTextArea_"]:focus-within > [class*="scrollableContainer_"],
+form [class*="channelTextArea_"]:focus-within [class*="scrollableContainer_"] {
+  border-color: var(--g-orange) !important;
+  box-shadow: inset 0 0 0 2px var(--g-red), 3px 3px 0 var(--g-ink);
+}
+form > [class*="channelTextArea_"]::after, form [class*="channelTextArea_"]:not([class*="channelTextArea_"] *)::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 5;
+  right: 120px; bottom: calc(100% - 3px);
+  width: 110px; height: 53px;
+  background: var(--gigi-peek) center bottom / contain no-repeat;
+  /* idle: she ducks, only the ahoge and ears stay out; typing: she peeks over the box */
+  clip-path: inset(0 0 30px 0); transform: translateY(27px);
+  transition: clip-path .4s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+form [class*="channelTextArea_"]:focus-within::after { transform: none; clip-path: inset(0 0 3px 0); }
+[class*="typing_"] { font-family: var(--g-font) !important; color: var(--g-caramel) !important; }
+
+/* reactions: small stickers; yours = yellow */
+[class*="reaction_"] {
+  background: var(--g-bg2) !important;
+  border: 1.5px solid var(--g-hair) !important;
+  border-radius: 999px !important;
+}
+[class*="reaction_"]:hover { border-color: var(--g-orange) !important; }
+[class*="reaction_"][class*="reactionMe_"] {
+  background: var(--g-yellow) !important;
+  border: 2px solid var(--g-ink) !important;
+  box-shadow: 2px 2px 0 var(--g-orange);
+}
+[class*="reactionMe_"] [class*="reactionCount_"] { color: var(--g-ink) !important; }
+
+/* embeds and code: patches with a dashed seam */
+[class*="embedFull_"], article[class*="embedWrapper_"] {
+  background: var(--g-bg2) !important;
+  border-left-color: var(--g-orange) !important;
+  border-radius: 12px !important;
+}
+[class*="codeBlockText"], pre code, .hljs {
+  background: var(--g-bg0) !important; color: var(--g-cream) !important;
+  border: 1.5px dashed rgba(227, 194, 140, .35) !important; border-radius: 10px;
+}
+code.inline { background: var(--g-bg3) !important; color: var(--g-orange2) !important; border-radius: 6px; }
+blockquote [class*="blockquoteDivider_"], [class*="blockquoteDivider_"] { background: var(--g-orange) !important; }
+[class*="spoilerContent_"][class*="hidden_"] { background: var(--g-hair) !important; }
+[class*="imageWrapper_"] img, [class*="mosaicItem_"] { border-radius: 12px !important; }
+
+/* channel header: dashed hem under it */
+section[class*="title_"], [class*="chat_"] > section, [class*="upperContainer_"] {
+  background: var(--g-bg1) !important;
+  border-bottom: 2px dashed rgba(227, 194, 140, .35) !important;
+  box-shadow: none !important;
+}
+
+/* members list */
+[class*="membersGroup_"] { color: var(--g-caramel) !important; letter-spacing: .05em; }
+[class*="member_"] [class*="childContainer_"], [class*="member_"] > div { border-radius: 12px !important; }
+[class*="members_"] { background: var(--g-bg1) !important; }
+/* the hood's X tape patch stuck at the bottom of the member list */
+[class*="membersWrap_"] { position: relative; }
+[class*="membersWrap_"]::after {
+  content: ""; position: absolute; right: 12px; bottom: 10px; width: 78px; height: 33px; pointer-events: none;
+  background: var(--hood-patch) center / contain no-repeat;
+  transform: rotate(-6deg); opacity: .9;
+}
+
+/* ── buttons ────────────────────────────────────────────────────────────── */
+button[class*="colorBrand_"]:not([class*="lookBlank_"]),
+button[class*="button_"][class*="primary_"]:not([class*="lookBlank"]), [class*="addFriend_"] {
+  background: var(--g-orange) !important;
+  color: var(--g-ink) !important;
+  border: var(--g-line) !important;
+  border-radius: 999px !important;
+  box-shadow: 3px 3px 0 var(--g-yellow) !important;
+  font-family: var(--g-font) !important;
+  font-weight: 700 !important;
+}
+button[class*="colorBrand_"]:not([class*="lookBlank_"]):hover, button[class*="button_"][class*="primary_"]:not([class*="lookBlank"]):hover {
+  background: var(--g-yellow) !important; color: var(--g-ink) !important;
+  box-shadow: var(--g-pop) !important;
+}
+button[class*="colorBrand_"]:not([class*="lookBlank_"]):active, button[class*="button_"][class*="primary_"]:active {
+  transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--g-orange) !important;
+}
+button[class*="colorBrand_"]:not([class*="lookBlank_"]) *, button[class*="button_"][class*="primary_"]:not([class*="lookBlank"]) * { color: var(--g-ink) !important; }
+button[class*="colorRed_"], button[class*="button_"][class*="critical"] {
+  background: var(--g-rose) !important; color: var(--g-cream) !important;
+  border: var(--g-line) !important; border-radius: 999px !important; box-shadow: 3px 3px 0 var(--g-pink) !important;
+}
+button[class*="colorGreen_"], button[class*="button_"][class*="active_"][class*="positive"] {
+  background: var(--g-lime) !important; color: var(--g-ink) !important;
+  border: var(--g-line) !important; border-radius: 999px !important;
+}
+
+/* switches and checkboxes */
+[class*="container_"][class*="checked_"], [class*="control_"][class*="checked_"] { background-color: var(--g-orange) !important; }
+[class*="checked_"] [class*="slider_"] path, [class*="checked_"] svg[class*="slider_"] path { fill: var(--g-orange) !important; }
+[class*="checkboxChecked_"], [class*="checkbox_"][class*="checked_"] { background: var(--g-orange) !important; border-color: var(--g-ink) !important; }
+[class*="radioIndicator"] circle, [role="radio"][aria-checked="true"] svg circle:last-child { fill: var(--g-orange) !important; }
+
+/* ── menus, popouts, modals, tooltips: patches with an ink edge ─────────── */
+[role="menu"], [class*="menu_"][class*="styleFlexible_"], [class*="menu_"][class*="styleFixed_"],
+[class*="autocomplete_"], [class*="emojiPicker_"], [class*="contentWrapper_"][class*="picker"],
+[class*="userPopout_"], [class*="userProfileOuter_"], [class*="outer_"][class*="user-profile-popout"],
+[class*="popout_"][class*="messagesPopout"], [class*="recentMentionsPopout_"] {
+  background: var(--g-bg2) !important;
+  border: 2px solid var(--g-orange) !important;
+  border-radius: 16px !important;
+  box-shadow: 5px 5px 0 var(--g-ink) !important;
+}
+[role="menu"] [role="menuitem"], [role="menu"] [role="menuitemcheckbox"], [role="menu"] [role="menuitemradio"] { border-radius: 10px !important; }
+[role="menuitem"]:hover, [role="menuitem"][class*="focused_"],
+[role="menuitemcheckbox"][class*="focused_"], [role="menuitemradio"][class*="focused_"], [class*="item_"][class*="focused_"] {
+  background: var(--g-yellow) !important;
+  color: var(--g-ink) !important;
+}
+[role="menuitem"][class*="focused_"] *, [class*="item_"][class*="focused_"] * { color: var(--g-ink) !important; }
+[role="menuitem"][class*="colorDanger_"][class*="focused_"] { background: var(--g-rose) !important; color: var(--g-cream) !important; }
+[role="menuitem"][class*="colorDanger_"][class*="focused_"] * { color: var(--g-cream) !important; }
+[role="separator"], [class*="separator_"] { background: none !important; border-top: 2px dashed rgba(227, 194, 140, .3); height: 0 !important; }
+
+[class*="layerContainer_"] [role="dialog"] > div[class*="root_"], [class*="modal__"][class*="container_"],
+[class*="modal_"][class*="root_"], [class*="focusLock_"] > [class*="root_"] {
+  background: var(--g-bg1) !important;
+  border: 3px solid var(--g-orange) !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 0 0 2px var(--g-red), 7px 7px 0 var(--g-ink) !important;
+}
+[class*="backdrop_"] { background: rgba(13, 13, 16, .72) !important; }
+
+[class*="tooltip_"][class*="tooltipPrimary_"], [class*="tooltipPrimary_"], [role="tooltip"][class*="tooltip"] {
+  background: var(--g-cream) !important;
+  color: var(--g-ink) !important;
+  border: var(--g-line);
+  border-radius: 10px !important;
+  box-shadow: var(--g-shadow);
+  font-family: var(--g-font) !important;
+  --text-normal: var(--g-ink) !important;
+  --text-default: var(--g-ink) !important;
+}
+[class*="tooltipPrimary_"] [class*="tooltipPointer_"] { border-top-color: var(--g-ink) !important; }
+[class*="tooltipPrimary_"] [class*="tooltipPointerBg_"] { border-top-color: var(--g-cream) !important; }
+
+/* inputs (search, settings) */
+[class*="searchBar_"], [class*="search_"] [class*="searchBar_"], input[class*="inputDefault_"], [class*="input_"][class*="inputDefault"] {
+  background: var(--g-bg0) !important;
+  border: 2px solid var(--g-hair) !important;
+  border-radius: 999px !important;
+}
+input[class*="inputDefault_"]:focus, [class*="searchBar_"]:focus-within { border-color: var(--g-orange) !important; }
+
+/* settings sidebar: same yellow sticker for the selected tab */
+[class*="sidebarRegion_"] { background: var(--g-bg0) !important; }
+[class*="contentRegion_"], [class*="contentRegionScroller_"] { background: var(--g-bg1) !important; }
+[class*="side_"] [class*="item_"][class*="selected_"], [class*="side_"] [class*="themed_"][class*="selected_"] {
+  background: var(--g-yellow) !important; color: var(--g-ink) !important;
+  border: var(--g-line); border-radius: 12px !important; box-shadow: var(--g-pop);
+}
+
+/* settings (a modal in the current client): top-level picks are yellow stickers, sub-pages go orange */
+[class*="modal__"] [class*="sidebar_"] [class*="item_"] { border-radius: 12px !important; }
+[class*="modal__"] [class*="sidebar_"] [class*="item_"][class*="active_"]:has(svg) {
+  background: var(--g-yellow) !important; color: var(--g-ink) !important;
+  border: var(--g-line); box-shadow: var(--g-pop);
+  --text-default: var(--g-ink) !important; --text-normal: var(--g-ink) !important;
+  --icon-default: var(--g-ink) !important; --interactive-normal: var(--g-ink) !important;
+}
+[class*="modal__"] [class*="sidebar_"] [class*="item_"][class*="active_"]:has(svg) * { color: var(--g-ink) !important; }
+[class*="modal__"] [class*="sidebar_"] [class*="item_"][class*="active_"]:not(:has(svg)) { color: var(--g-orange) !important; --text-default: var(--g-orange) !important; }
+
+/* scrollbars: orange thread */
+::-webkit-scrollbar-thumb { background: rgba(251, 154, 44, .45) !important; border-radius: 999px !important; border: 3px solid transparent !important; background-clip: padding-box !important; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--g-orange) !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+
+/* status dots: Gigi colours */
+rect[fill="#23a55a"], rect[fill="var(--status-positive)"], [style*="--green-360"] { fill: var(--g-lime) !important; }
+rect[fill="#f0b232"] { fill: var(--g-yellow) !important; }
+rect[fill="#f23f43"] { fill: var(--g-rose) !important; }
+
+/* BetterDiscord's own bits */
+.bd-toast { background: var(--g-bg2) !important; color: var(--g-cream) !important; border: var(--g-line) !important; border-radius: 14px !important; box-shadow: var(--g-shadow) !important; }
+.bd-toast svg { fill: var(--g-orange) !important; }
+.bd-addon-card { background: var(--g-bg2) !important; border: 2px solid var(--g-hair) !important; border-radius: 16px !important; }
+.bd-addon-card:hover { border-color: var(--g-orange) !important; }
+.bd-switch-checked .bd-switch-body, .bd-switch input:checked + .bd-switch-body { background: var(--g-orange) !important; }
+.bd-button:not(.bd-button-danger) { background: var(--g-orange) !important; color: var(--g-ink) !important; border-radius: 999px !important; }
