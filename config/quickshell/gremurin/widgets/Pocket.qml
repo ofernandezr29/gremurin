@@ -1,12 +1,15 @@
 import QtQuick
 import ".."
 
-// A sewn-on patch for the hood band: lighter fabric, ink edge, a dashed
-// stitch running just inside it. Holds a row of content.
+// A patch sewn on the hood band, in her jacket's look (2026-11-27): charcoal fabric,
+// ink edge and hard shadow, the red hood lining running just inside, and a cream
+// stitch. Text on it should be cream (`fg`). `tone` changes the fabric (warnings).
 Item {
     id: root
     default property alias content: inner.data
-    property color tone: Theme.cream
+    property color tone: Theme.bg1
+    readonly property color fg: Theme.cream
+    property color lining: Theme.red
     property int h: 28
     property int padding: 10
     property bool clickable: false
@@ -17,41 +20,29 @@ Item {
     implicitHeight: h
     implicitWidth: inner.childrenRect.width + padding * 2
 
+    Rectangle { x: Theme.shadow; y: Theme.shadow; width: parent.width; height: parent.height; radius: 9; color: Theme.ink }
     Rectangle {
         id: patch
-        anchors.fill: parent
-        radius: 10
-        color: root.tone
-        border.color: Theme.ink; border.width: Theme.stroke
+        width: parent.width; height: parent.height
+        radius: 9
         y: root.clickable && root.hovered ? -1 : 0
-    }
-    Canvas {
-        id: stitch
-        anchors.fill: parent; anchors.margins: 4
-        onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
-        onPaint: {
-            const c = getContext("2d"); c.reset()
-            c.strokeStyle = Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.38)
-            c.lineWidth = 1.2; c.lineCap = "round"
-            const w = width, h = height, r = 7
-            // dashes along a rounded rect
-            const dash = 4, gap = 3
-            const seg = (x1, y1, x2, y2) => {
-                const len = Math.hypot(x2 - x1, y2 - y1)
-                for (let t = 0; t < len; t += dash + gap) {
-                    const a = t / len, b = Math.min(t + dash, len) / len
-                    c.beginPath(); c.moveTo(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a)
-                    c.lineTo(x1 + (x2 - x1) * b, y1 + (y2 - y1) * b); c.stroke()
-                }
-            }
-            seg(r, 0.5, w - r, 0.5); seg(r, h - 0.5, w - r, h - 0.5)
-            seg(0.5, r, 0.5, h - r); seg(w - 0.5, r, w - 0.5, h - r)
+        color: root.clickable && root.hovered ? Qt.lighter(root.tone, 1.25) : root.tone
+        border.color: Theme.ink; border.width: Theme.stroke
+        // red lining
+        Rectangle { anchors.fill: parent; anchors.margins: 2.5; radius: 7; color: "transparent"
+                    border.color: root.lining; border.width: 1.4; opacity: 0.9 }
+        // cream stitch along the top edge, like the seams on her jacket
+        Row {
+            x: 9; y: 4.5; spacing: 3
+            Repeater { model: Math.max(0, Math.floor((root.width - 18) / 7))
+                       Rectangle { width: 4; height: 1.2; radius: 0.6; color: Theme.cream; opacity: 0.28 } }
         }
     }
     Item {
         id: inner
-        anchors.fill: parent
-        anchors.leftMargin: root.padding; anchors.rightMargin: root.padding
+        y: patch.y
+        x: root.padding
+        width: parent.width - root.padding * 2; height: parent.height
     }
     MouseArea {
         id: mouse

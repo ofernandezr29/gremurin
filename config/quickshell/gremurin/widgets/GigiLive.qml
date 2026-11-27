@@ -43,7 +43,6 @@ Item {
             id: patch
             anchors.verticalCenter: parent.verticalCenter
             visible: lamp.hovered || patchHover.hovered
-            tone: Theme.cream
             clickable: true
             onClicked: b => root.clicked(b)
             HoverHandler { id: patchHover }
@@ -51,6 +50,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.hoverText
                 font.pixelSize: 12
+                color: Theme.cream
                 width: Math.min(implicitWidth, 230); elide: Text.ElideRight
             }
         }

@@ -1,8 +1,8 @@
 import QtQuick
 import ".."
 
-// The pink music patch. Resting: a little record (the album art, spinning
-// while it plays), the title and a thread that fills as the song goes on.
+// The music patch (charcoal, red lining). Resting: a little record in a silver ring (the
+// album art, spinning while it plays), the title and a zipper-thread that fills as it goes.
 // Hover: it opens up with ⏮ ⏯ ⏭ buttons and the artist; clicking the thread seeks.
 Pocket {
     id: root
@@ -18,7 +18,6 @@ Pocket {
     signal seek(real fraction)
 
     readonly property bool open: hover.hovered
-    tone: Theme.yellow
     padding: 6
     clickable: true
     onClicked: b => root.action(b === Qt.RightButton ? "next" : b === Qt.MiddleButton ? "prev" : "toggle")
@@ -41,7 +40,7 @@ Pocket {
             Rectangle {
                 id: disc
                 anchors.fill: parent; radius: 10
-                color: Theme.bg0; border.color: Theme.ink; border.width: 1.5
+                color: Theme.bg0; border.color: Theme.silver; border.width: 2
                 // the cover, cut round (Canvas: no shader effects needed)
                 Canvas {
                     id: cover
@@ -82,6 +81,7 @@ Pocket {
                 text: sing ? "\u266A " + root.lyric
                      : root.open && root.artist ? root.title + " · " + root.artist : root.title
                 font.pixelSize: 12
+                color: sing ? Theme.orange2 : Theme.cream
                 width: Math.min(implicitWidth, root.open ? 230 : sing ? 280 : 140); elide: Text.ElideRight
                 Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 // a quick fade between lines
@@ -98,18 +98,18 @@ Pocket {
                 visible: root.length > 0
                 width: parent.width; height: 4
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; radius: 1
-                            color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.22) }
+                            color: Qt.rgba(Theme.cream.r, Theme.cream.g, Theme.cream.b, 0.18) }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * Math.min(1, root.position / Math.max(1, root.length)); height: 2.5; radius: 1.2
-                    color: Theme.rose
+                    color: Theme.orange
                     Behavior on width { NumberAnimation { duration: 900 } }
                 }
                 // a little bead (needle) at the current point
                 Rectangle {
                     x: parent.width * Math.min(1, root.position / Math.max(1, root.length)) - 2.5
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 5; height: 5; radius: 2.5; color: Theme.ink
+                    width: 6; height: 6; radius: 3; color: Theme.silver; border.color: Theme.ink; border.width: 1
                     Behavior on x { NumberAnimation { duration: 900 } }
                 }
                 MouseArea {
@@ -136,7 +136,7 @@ Pocket {
                 Txt {
                     visible: root.length > 0
                     text: root.fmt(root.position) + "/" + root.fmt(root.length)
-                    font.pixelSize: 10; color: Theme.hair
+                    font.pixelSize: 10; color: Theme.muted
                     rightPadding: 3
                 }
                 Repeater {
@@ -145,12 +145,13 @@ Pocket {
                         required property var modelData
                         width: modelData.a === "toggle" ? 22 : 19; height: width; radius: width / 2
                         anchors.verticalCenter: parent.verticalCenter
-                        color: m.containsMouse ? Theme.yellow : (modelData.a === "toggle" ? Theme.cream : "transparent")
+                        color: m.containsMouse ? Theme.orange : (modelData.a === "toggle" ? Theme.silver : "transparent")
                         border.color: Theme.ink; border.width: modelData.a === "toggle" ? 1.5 : (m.containsMouse ? 1.5 : 0)
                         Ico {
                             anchors.centerIn: parent
                             text: modelData.a === "toggle" ? (root.playing ? "\u{f03e4}" : "\u{f040a}") : modelData.i
                             font.pixelSize: modelData.a === "toggle" ? 12 : 13
+                            color: modelData.a === "toggle" || m.containsMouse ? Theme.ink : Theme.cream
                         }
                         MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: root.action(modelData.a) }

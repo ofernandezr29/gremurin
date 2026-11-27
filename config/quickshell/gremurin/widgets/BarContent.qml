@@ -5,9 +5,10 @@ import ".."
 // offscreen. Bar.qml feeds it live data.
 //
 // Shape: Gigi's hood. One strip of hoodie fabric (Hood) with cat ears over
-// the middle; modules sit in sewn-on pockets or are pinned on as enamel pins;
-// the clock is a tag hanging from the two drawstrings. The tag is tucked
-// under the band (nothing shows) and drops on hover.
+// the middle. On it, in her jacket's look (2026-11-27): charcoal patches with the
+// red lining, workspaces as a little zipper, buttons as silver zipper pulls, the
+// window title on a cream hang tag; the clock is her hood tag hanging from the two
+// drawstrings, tucked under the band (nothing shows) until you hover.
 Item {
     id: root
     property var wsModel: []
@@ -125,17 +126,29 @@ Item {
             items: root.sysItems
             onClicked: b => root.sysClick(b)
         }
-        Row {
+        // the window title on a cream hang tag with a silver eyelet
+        Item {
+            id: titleTag
             // the title only gets the room left before the ears; too little → hide it
-            readonly property real room: hood.cx - hood.earDx - 24 - left.x - ws.width - (sys.visible ? sys.width + 10 : 0) - 36
+            readonly property real room: hood.cx - hood.earDx - 24 - left.x - ws.width - (sys.visible ? sys.width + 10 : 0) - 36 - 30
             visible: root.title.length > 0 && room >= 70
-            spacing: 6
             anchors.verticalCenter: parent.verticalCenter
-            Ico { text: "\u{f0ae2}"; color: Theme.ink; font.pixelSize: 12 }
-            Txt {
-                text: root.title
-                font.pixelSize: 13
-                width: Math.min(implicitWidth, Math.max(0, parent.room)); elide: Text.ElideRight
+            width: titleTxt.width + 30 + Theme.shadow; height: 22 + Theme.shadow
+            Rectangle { x: Theme.shadow; y: Theme.shadow; width: parent.width - Theme.shadow; height: 22; radius: 5; color: Theme.ink }
+            Rectangle {
+                width: parent.width - Theme.shadow; height: 22; radius: 5
+                color: Theme.cream; border.color: Theme.ink; border.width: Theme.stroke
+                rotation: -1.2
+                Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5
+                            color: Theme.silver; border.color: Theme.ink; border.width: 1.3
+                            Rectangle { anchors.centerIn: parent; width: 4; height: 4; radius: 2; color: Theme.orange } }
+                Txt {
+                    id: titleTxt
+                    x: 22
+                    text: root.title
+                    font.pixelSize: 12
+                    width: Math.min(implicitWidth, Math.max(0, titleTag.room)); elide: Text.ElideRight
+                }
             }
         }
     }
@@ -216,10 +229,11 @@ Item {
                 Repeater { model: root.trayModel; delegate: root.trayDelegate }
             }
         }
-        // status pocket: volume · battery
+        // status patch: volume · battery (turns scarf red when the battery is low)
         Pocket {
             anchors.verticalCenter: parent.verticalCenter
-            tone: root.lowBattery ? Theme.pink : Theme.cream
+            tone: root.lowBattery ? Theme.red : Theme.bg1
+            lining: root.lowBattery ? Theme.yellow : Theme.red
             clickable: true
             padding: 9
             onClicked: b => root.volumeClick(b)
@@ -227,11 +241,11 @@ Item {
             Row {
                 spacing: 6
                 anchors.verticalCenter: parent.verticalCenter
-                Ico { text: root.volIcon(); color: root.muted ? Theme.rose : Theme.ink }
-                Txt { text: root.muted ? "shh" : Math.round(root.volume * 100) + "%"; font.pixelSize: 13 }
-                Rectangle { visible: root.battery >= 0; width: 1.5; height: 14; color: Theme.hair; anchors.verticalCenter: parent.verticalCenter }
-                Ico { visible: root.battery >= 0; text: root.batIcon(); color: root.charging ? Theme.rose : Theme.ink }
-                Txt { visible: root.battery >= 0; text: Math.round(root.battery * 100) + "%"; font.pixelSize: 13 }
+                Ico { text: root.volIcon(); color: root.muted ? Theme.rose : Theme.orange2 }
+                Txt { text: root.muted ? "shh" : Math.round(root.volume * 100) + "%"; font.pixelSize: 13; color: Theme.cream }
+                Rectangle { visible: root.battery >= 0; width: 1.5; height: 14; color: Theme.silver; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
+                Ico { visible: root.battery >= 0; text: root.batIcon(); color: root.charging ? Theme.yellow : Theme.orange2 }
+                Txt { visible: root.battery >= 0; text: Math.round(root.battery * 100) + "%"; font.pixelSize: 13; color: Theme.cream }
             }
         }
         GigiLive {
@@ -255,7 +269,7 @@ Item {
             iconColor: root.wifiState >= 2 ? Theme.ink : root.wifiState === 1 ? Theme.cream : Theme.muted
             onClicked: b => root.wifiClick(b, wifiPin.mapToItem(null, wifiPin.size / 2, 0).x)
         }
-        // bluetooth: chocolate pin when on, dimmed when off, yellow + counter when something is connected
+        // bluetooth: charcoal pull when on, dimmed when off, yellow + counter when something is connected
         Pin {
             id: btPin
             visible: root.btState >= 0
@@ -269,11 +283,11 @@ Item {
                 visible: root.btCount > 0
                 x: btPin.size - 12; y: -6
                 width: Math.max(16, btn.implicitWidth + 7); height: 16; radius: 8
-                color: Theme.lime; border.color: Theme.ink; border.width: 1.5
+                color: Theme.yellow; border.color: Theme.ink; border.width: 1.5
                 Txt { id: btn; anchors.centerIn: parent; text: root.btCount; font.pixelSize: 10 }
             }
         }
-        // notifications: a chocolate pin with the counter as a tiny badge
+        // notifications: a charcoal pull with the counter as a tiny red badge
         Pin {
             id: bell
             anchors.verticalCenter: parent.verticalCenter
@@ -283,14 +297,14 @@ Item {
                 visible: root.notifCount > 0
                 x: bell.size - 12; y: -6
                 width: Math.max(16, cnt.implicitWidth + 7); height: 16; radius: 8
-                color: Theme.rose; border.color: Theme.ink; border.width: 1.5
-                Txt { id: cnt; anchors.centerIn: parent; text: root.notifCount; color: "white"; font.pixelSize: 10 }
+                color: Theme.red; border.color: Theme.ink; border.width: 1.5
+                Txt { id: cnt; anchors.centerIn: parent; text: root.notifCount; color: Theme.cream; font.pixelSize: 10 }
             }
         }
-        // power: a red-pink eye pin
+        // power: the scarf-red pull
         Pin {
             anchors.verticalCenter: parent.verticalCenter
-            tone: Theme.rose; hoverTone: Theme.pink
+            tone: Theme.red; hoverTone: Theme.rose; hoverIconColor: Theme.cream
             icon: "\u{f0425}"
             onClicked: root.power()
         }

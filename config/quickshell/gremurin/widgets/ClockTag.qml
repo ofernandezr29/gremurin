@@ -55,7 +55,8 @@ Item {
         }
     }
 
-    // the tag itself (hard shadow + yellow card + punched holes the cords go through)
+    // the tag itself, like the little tag on her hood: cream card, hard shadow, silver
+    // eyelets the cords go through and the red dot
     Item {
         id: tag
         anchors.horizontalCenter: parent.horizontalCenter
@@ -66,17 +67,23 @@ Item {
             id: card
             anchors.fill: parent
             radius: 12
-            color: mouse.containsMouse ? Theme.orange2 : Theme.yellow
+            color: mouse.containsMouse ? Theme.blonde : Theme.cream
             border.color: Theme.ink; border.width: Theme.stroke
             Repeater {
                 model: 2
                 Rectangle {
                     required property int index
                     x: index === 0 ? 10 : card.width - 18; y: 6
-                    width: 8; height: 8; radius: 4
-                    color: Theme.bg1; border.color: Theme.ink; border.width: 1.5
+                    width: 9; height: 9; radius: 4.5
+                    color: Theme.silver; border.color: Theme.ink; border.width: 1.5
+                    Rectangle { anchors.centerIn: parent; width: 3.5; height: 3.5; radius: 1.75; color: Theme.bg1 }
                 }
             }
+            // red lining just inside the edge
+            Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 9; color: "transparent"
+                        border.color: Theme.red; border.width: 1.4; opacity: 0.85 }
+            // the red dot from her tag
+            Rectangle { x: card.width - 14; y: card.height - 13; width: 6; height: 6; radius: 3; color: Theme.red }
             Column {
                 id: col
                 anchors.centerIn: parent
@@ -90,7 +97,7 @@ Item {
                 Txt {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: undefined
-                    text: root.dateText; font.pixelSize: 11; color: Theme.hair
+                    text: root.dateText; font.pixelSize: 11; color: Theme.red
                 }
             }
         }

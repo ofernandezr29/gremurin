@@ -1,7 +1,8 @@
 import QtQuick
 import ".."
 
-// A round enamel pin stuck on the hood: ink rim, hard shadow, a little shine.
+// A zipper pull on the hood (like the telón's slider): silver ring, ink rim and hard
+// shadow, the coloured face inside. `tone` is the face, `iconColor` the glyph.
 Item {
     id: root
     property color tone: Theme.bg1
@@ -16,17 +17,27 @@ Item {
 
     Rectangle { x: Theme.shadow; y: Theme.shadow; width: root.size; height: width; radius: width / 2; color: Theme.ink }
     Rectangle {
-        id: face
+        id: ring
         width: root.size; height: width; radius: width / 2
         y: mouse.containsMouse ? -1 : 0
-        color: mouse.containsMouse ? root.hoverTone : root.tone
+        rotation: mouse.containsMouse ? -8 : 0
+        Behavior on rotation { SpringAnimation { spring: 5; damping: 0.2 } }
+        color: Theme.silver
         border.color: Theme.ink; border.width: Theme.stroke
-        Rectangle { x: 6; y: 5; width: 6; height: 4; radius: 2; rotation: -35; color: "white"; opacity: 0.55 }
-        Ico {
+        // shine on the metal
+        Rectangle { x: 4; y: 3; width: 7; height: 3; radius: 1.5; rotation: -35; color: "white"; opacity: 0.8 }
+        Rectangle {
+            id: face
             anchors.centerIn: parent
-            text: root.icon
-            color: mouse.containsMouse ? root.hoverIconColor : root.iconColor
-            font.pixelSize: 15
+            width: parent.width - 9; height: width; radius: width / 2
+            color: mouse.containsMouse ? root.hoverTone : root.tone
+            border.color: Theme.ink; border.width: 1.3
+            Ico {
+                anchors.centerIn: parent
+                text: root.icon
+                color: mouse.containsMouse ? root.hoverIconColor : root.iconColor
+                font.pixelSize: 13
+            }
         }
     }
     MouseArea {
