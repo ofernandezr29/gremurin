@@ -16,7 +16,7 @@ Item {
     signal edit()
     signal close()
 
-    function left(t) {
+    function untilText(t) {
         const s = t - now.getTime() / 1000
         if (s <= 60) return "ya mismo"
         const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.round((s % 3600) / 60)
@@ -140,7 +140,7 @@ Item {
                                 border.color: Theme.ink; border.width: 1.2
                                 Text { id: badge; anchors.centerIn: parent
                                        text: row.modelData.state === "live" ? "EN DIRECTO · " + root.since(row.modelData.start)
-                                           : row.modelData.state === "upcoming" ? root.left(row.modelData.start) : "no pude mirar"
+                                           : row.modelData.state === "upcoming" ? root.untilText(row.modelData.start) : "no pude mirar"
                                        color: row.modelData.state === "live" ? Theme.cream : Theme.ink
                                        font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Black }
                             }
