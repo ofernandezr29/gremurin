@@ -8,9 +8,11 @@ Item {
     id: root
     property string timeText: "00:00"
     property string dateText: ""
+    property var word: null           // Kotoba's word of the day {jp, rd, es} (bin/grem-corcho), under the date
     property int cordGap: 64          // distance between the two eyelets
     property int cordLen: 16
     signal clicked(var button)
+    signal wordClicked()
 
     readonly property alias tag: tag
     readonly property bool hovered: mouse.containsMouse
@@ -98,6 +100,29 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: undefined
                     text: root.dateText; font.pixelSize: 11; color: Theme.red
+                }
+                // word of the day: a stitched line, the reading over the word (furigana), the meaning under it
+                Item {
+                    visible: !!root.word
+                    width: Math.max(wordCol.implicitWidth, 80); height: wordCol.implicitHeight + 12
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    Row {
+                        y: 5; anchors.horizontalCenter: parent.horizontalCenter; spacing: 3
+                        Repeater { model: 10; Rectangle { width: 4; height: 1.3; radius: 0.6; color: Theme.ink; opacity: 0.3 } }
+                    }
+                    Column {
+                        id: wordCol
+                        y: 10; anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: -2
+                        Text { visible: !!(root.word && root.word.rd); anchors.horizontalCenter: parent.horizontalCenter
+                               text: root.word ? root.word.rd : ""; color: Theme.red; font.pixelSize: 9; font.weight: Font.Bold }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter
+                               text: root.word ? root.word.jp : ""; color: Theme.ink; font.pixelSize: 20; font.weight: Font.Bold }
+                        Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: undefined
+                              text: root.word ? root.word.es : ""; font.pixelSize: 11; color: Theme.hair }
+                    }
+                    MouseArea { anchors.fill: parent; z: 2; enabled: root.interactive; cursorShape: Qt.PointingHandCursor
+                                onClicked: root.wordClicked() }
                 }
             }
         }

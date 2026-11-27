@@ -16,6 +16,16 @@ Singleton {
     property bool btOpen: false
     property bool clipOpen: false
     property bool oshiOpen: false
+    // bin/grem-corcho: pupitre (next exams, today's classes), kotoba (due + word of the day), next oshi stream
+    property var corcho: ({})
+    signal corchoRefresh()
+    // focus mode (Focus.qml, from Pupitre's pomodoro): phase "" | trabajo | corto | largo, ends at focusEnd (epoch s)
+    property string focusPhase: ""
+    property real focusEnd: 0
+    property string focusSubject: ""
+    // game mode (GameMode.qml): a game is open → no animations / blur / telón
+    property bool gameOn: false
+    property string gameName: ""
     // screen recorder (Recorder.qml): chooser open, recording now (+ when it started), result card
     property bool recChoose: false
     property bool recOn: false

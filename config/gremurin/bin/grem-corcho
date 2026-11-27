@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""What the desktop corkboard and the clock tag show, in one JSON line (read-only, never writes the apps' data):
+
+  pupitre: next exams / deliveries (not done, from today on) and today's classes  (~/.local/share/pupitre/pupitre.db)
+  kotoba:  reviews due now + a word of the day from the words you already study  (~/.local/share/kotoba/kotoba.db
+           + the course in ~/Proyectos/kotoba)
+  oshi:    the next live / upcoming stream from Oshi TV's last check
+"""
+import hashlib
+import json
+import os
+import sqlite3
+import sys
+import time
+from datetime import date, datetime
+
+HOME = os.path.expanduser("~")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
+STATE = os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local/state")
+PROJ = os.path.join(HOME, "Proyectos")
+
+
+def ro(path):
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=2)
+
+
+def pupitre():
+    path = os.path.join(DATA, "pupitre/pupitre.db")
+    if not os.path.exists(path):
+        return None
+    db = ro(path)
+    db.row_factory = sqlite3.Row
+    subj = {r["id"]: (r["nombre"], r["color"]) for r in db.execute("SELECT id, nombre, color FROM asignaturas")}
+    start = datetime.combine(date.today(), datetime.min.time()).timestamp()
+    nxt = []
+    for r in db.execute("SELECT titulo, tipo, fecha, asignatura FROM tareas WHERE hecha=0 AND fecha>=? "
+                        "ORDER BY fecha LIMIT 4", (int(start),)):
+        name, color = subj.get(r["asignatura"], ("", "#fb9a2c"))
+        nxt.append(dict(titulo=r["titulo"], tipo=r["tipo"], fecha=r["fecha"], asignatura=name, color=color or "#fb9a2c"))
+    dia = date.today().weekday()
+    clases = []
+    for r in db.execute("SELECT asignatura, inicio, fin, aula FROM clases WHERE dia=? ORDER BY inicio", (dia,)):
+        name, color = subj.get(r["asignatura"], ("", "#fb9a2c"))
+        clases.append(dict(asignatura=name, inicio=r["inicio"], fin=r["fin"], aula=r["aula"] or "", color=color or "#fb9a2c"))
+    return dict(next=nxt, clases=clases)
+
+
+def kotoba():
+    path = os.path.join(DATA, "kotoba/kotoba.db")
+    if not os.path.exists(path):
+        return None
+    db = ro(path)
+    due = db.execute("SELECT COUNT(*) FROM cards WHERE due<=? AND state!='new'", (time.time(),)).fetchone()[0]
+    seen = [r[0] for r in db.execute("SELECT DISTINCT item FROM cards WHERE state!='new' ORDER BY item")]
+    out = dict(due=due, word=None)
+    sys.path.insert(0, os.path.join(PROJ, "kotoba"))
+    try:
+        from kotoba import contenido, puente
+        curso = contenido.Curso(mias=puente.leer_mias())
+        words = [curso.items[i] for i in seen if i in curso.items and curso.items[i].kind in ("vocab", "verbo", "kanji")]
+        if not words:                      # nothing studied yet: any word of the course
+            words = [i for i in curso.items.values() if i.kind in ("vocab", "verbo")]
+        if words:
+            k = int(hashlib.sha1(date.today().isoformat().encode()).hexdigest(), 16) % len(words)
+            w = words[k]
+            out["word"] = dict(jp=w.jp, rd=w.rd if w.rd != w.jp else "", es=w.es, romaji=w.romaji, kind=w.kind)
+    except Exception as e:
+        out["error"] = str(e)[:120]
+    return out
+
+
+def oshi():
+    try:
+        with open(os.path.join(STATE, "gremurin/oshi.json")) as f:
+            lst = json.load(f).get("oshis", [])
+    except (OSError, ValueError):
+        return None
+    for o in lst:
+        if o.get("state") in ("live", "upcoming"):
+            return {k: o.get(k) for k in ("name", "state", "title", "start", "url", "avatar")}
+    return None
+
+
+def main():
+    out = {}
+    for name, fn in (("pupitre", pupitre), ("kotoba", kotoba), ("oshi", oshi)):
+        try:
+            out[name] = fn()
+        except Exception as e:
+            out[name] = None
+            out[name + "_error"] = str(e)[:120]
+    print(json.dumps(out, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

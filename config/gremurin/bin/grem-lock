@@ -1,8 +1,22 @@
 #!/bin/sh
-# lock with the «telón» (hypridle's lock_cmd): the hood snaps shut under hyprlock right away
-# (no animation, so locking before sleep is instant) and unzips once you're back in.
+# Lock (hypridle's lock_cmd): the shell's own lock screen (Lock.qml, with the telón) if the shell
+# answers — and then this script stays as a watchdog: if the shell dies while the screen is locked,
+# hyprlock takes over the lock (misc.allow_session_lock_restore) so you can still get back in.
+# If the shell doesn't answer at all: hyprlock, with the session telón shut under it.
 pidof hyprlock >/dev/null && exit 0
+HL="hyprlock -c $HOME/.config/hypr/gremurin/hyprlock.conf"
+if [ "$(timeout 2 qs -c gremurin ipc call lock lock 2>/dev/null)" = "ok" ]; then
+    gone=0
+    while sleep 2; do
+        s=$(timeout 2 qs -c gremurin ipc call lock status 2>/dev/null)
+        case "$s" in
+            unlocked) exit 0 ;;
+            locked) gone=0 ;;
+            *) gone=$((gone + 1)); [ $gone -ge 2 ] && { $HL; exit 0; } ;;
+        esac
+    done
+fi
 timeout 2 qs -c gremurin ipc call telon lock >/dev/null 2>&1
-hyprlock -c ~/.config/hypr/gremurin/hyprlock.conf
+$HL
 timeout 2 qs -c gremurin ipc call telon back >/dev/null 2>&1
 exit 0

@@ -18,7 +18,7 @@ Scope {
     signal go(string kind, string cmd)
     readonly property var captions: ({ hola: "gi murin!", out: "see ya, gremlin", brb: "brb!", bye: "bye bye!",
                                        nap: "nap time, see you", wake: "good morning!", lock: "shh… she's guarding it",
-                                       back: "welcome back!" })
+                                       back: "welcome back!", foco: "a estudiar, gremlin", descanso: "¡descanso! estira las patas" })
 
     // fresh login? Hyprland's instance signature carries its start time (hash_SECONDS_ns), so this is
     // known synchronously and the hood can be up on the very first frame, before the bar or wallpaper

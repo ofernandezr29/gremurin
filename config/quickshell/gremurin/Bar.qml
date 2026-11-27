@@ -187,6 +187,15 @@ PanelWindow {
         recOn: Hub.recOn
         recStart: Hub.recStart
         onRecClick: Hub.recStopRequested()
+        word: Hub.corcho && Hub.corcho.kotoba ? Hub.corcho.kotoba.word : null
+        onWordClick: bar.run("$HOME/Proyectos/kotoba/kotoba.sh")
+        focusPhase: Hub.focusPhase
+        focusEnd: Hub.focusEnd
+        focusSubject: Hub.focusSubject
+        onFocusClick: bar.run("$HOME/Proyectos/pupitre/pupitre.sh")
+        gameOn: Hub.gameOn
+        gameName: Hub.gameName
+        onGameClick: Quickshell.execDetached(["qs", "-c", "gremurin", "ipc", "call", "game", "off"])
         btState: !bar.btAdapter ? -1 : !bar.btAdapter.enabled ? 0 : bar.btConnected.length > 0 ? 2 : 1
 
         trayModel: SystemTray.items

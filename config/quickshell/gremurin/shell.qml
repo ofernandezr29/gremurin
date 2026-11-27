@@ -37,6 +37,10 @@ ShellRoot {
     Recorder {}
     OshiTV {}
     WorkspaceOsd {}
+    Desk {}
+    Focus {}
+    GameMode {}
+    Lock {}
     // touch the singleton so the notification server starts right away
     Component.onCompleted: Hub.dnd = false
 

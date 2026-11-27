@@ -61,6 +61,9 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
+        -- the lock screen lives in the shell (Lock.qml): if the shell ever dies while locked, a new
+        -- locker (hyprlock from a TTY) may take over instead of the red "lock died" screen
+        allow_session_lock_restore = true,
         -- hood orange: what shows for the instant between the greeter zipping shut and the
         -- shell's «telón» coming up (the wallpaper is drawn under it right after)
         background_color        = "rgba(e88f2aff)",

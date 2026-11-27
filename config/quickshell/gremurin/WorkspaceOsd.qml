@@ -28,7 +28,7 @@ Scope {
 
             Timer { interval: 1500; running: true; onTriggered: { win.ready = true; win.last = win.ws } }
             onWsChanged: {
-                if (!ready || ws <= 0 || ws === last) { if (ws > 0) last = ws; return }
+                if (!ready || ws <= 0 || ws === last || Hub.gameOn) { if (ws > 0) last = ws; return }
                 last = ws
                 const w = Hyprland.workspaces.values.find(x => x.id === ws)
                 const n = w ? w.toplevels.values.length : 0

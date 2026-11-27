@@ -45,6 +45,12 @@ Item {
     property var now: new Date()
     property var sysItems: []          // [{icon, value, label, detail}] for the system pocket
     property bool recOn: false         // the screen recorder is running (Recorder.qml)
+    property var word: null            // Kotoba's word of the day, on the clock tag
+    property string focusPhase: ""     // Pupitre's pomodoro (Focus.qml): trabajo | corto | largo
+    property real focusEnd: 0
+    property string focusSubject: ""
+    property bool gameOn: false        // game mode (GameMode.qml)
+    property string gameName: ""
     property real recStart: 0
 
     // what the panel needs to know: the band (exclusive zone) and the hanging tag (input mask)
@@ -69,6 +75,9 @@ Item {
     signal sysClick(var button)
     signal gigiClick(var button)
     signal recClick()
+    signal wordClick()
+    signal focusClick()
+    signal gameClick()
 
     implicitHeight: hood.bandBottom + clock.height + 4
 
@@ -190,6 +199,8 @@ Item {
             timeText: root.timeText
             dateText: root.dateText
             onClicked: b => root.clockClick(b)
+            word: root.word
+            onWordClicked: root.wordClick()
         }
     }
     // input mask for the dropped tag (zero height while tucked)
@@ -207,6 +218,39 @@ Item {
         y: root.midY - height / 2
         spacing: 8
 
+        // game mode: a little pull with a gamepad (animations, blur and the telón are off meanwhile)
+        Pin {
+            visible: root.gameOn
+            anchors.verticalCenter: parent.verticalCenter
+            tone: Theme.yellow; iconColor: Theme.ink
+            icon: "\u{f0eb5}"
+            onClicked: root.gameClick()
+        }
+        // focus mode: Pupitre's pomodoro counting down (her yellow patch while studying, charcoal on a break)
+        Pocket {
+            id: focusPatch
+            visible: root.focusPhase.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            tone: root.focusPhase === "trabajo" ? Theme.yellow : Theme.bg1
+            lining: root.focusPhase === "trabajo" ? Theme.red : Theme.lime
+            clickable: true
+            padding: 9
+            onClicked: root.focusClick()
+            property real tick: Date.now()
+            Timer { running: focusPatch.visible; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: focusPatch.tick = Date.now() }
+            readonly property int secsLeft: Math.max(0, Math.round(root.focusEnd - tick / 1000))
+            Row {
+                spacing: 6
+                anchors.verticalCenter: parent.verticalCenter
+                Ico { text: root.focusPhase === "trabajo" ? "\u{f00ba}" : "\u{f0176}"
+                      color: root.focusPhase === "trabajo" ? Theme.ink : Theme.lime }
+                Txt {
+                    text: (root.focusPhase === "trabajo" ? (root.focusSubject || "a estudiar") : "descanso") + " · "
+                          + Math.floor(focusPatch.secsLeft / 60) + ":" + String(focusPatch.secsLeft % 60).padStart(2, "0")
+                    font.pixelSize: 13; color: root.focusPhase === "trabajo" ? Theme.ink : Theme.cream
+                }
+            }
+        }
         // recording: a scarf-red patch with a blinking dot and the time; click stops
         Pocket {
             visible: root.recOn
