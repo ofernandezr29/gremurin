@@ -4,7 +4,7 @@ out="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 mkdir -p "$out"
 f="$out/grem-$(date +%Y%m%d-%H%M%S).png"
 case "${1:-screen}" in
-    region) geo=$(slurp -b 0f0b0966 -c ff8c1aff -s ffd44722 -w 3) || exit 0
+    region) geo=$(slurp -b 0d0d1066 -c fb9a2cff -s ffcf3f22 -w 3) || exit 0
             sleep 0.4   # let the slurp overlay (orange border + tint) fade out before capturing
             grim -g "$geo" "$f" ;;
     window) geo=$(hyprctl -j activewindow | python3 -c 'import json,sys;w=json.load(sys.stdin);print("%d,%d %dx%d"%(*w["at"],*w["size"]))') || exit 1

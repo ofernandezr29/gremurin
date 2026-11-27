@@ -1,0 +1,141 @@
+/* gremurin «Gigi real» GTK 3/4 theme (Thunar, file dialogs, libadwaita, the own apps' title bars).
+   Made from CyberArch's sticker gtk.css with the gremurin palette: charcoal jacket, hood orange,
+   scarf red, ink outlines (scripts: see README). Installed by ./install.sh --gtk. */
+@define-color gg_bg      #17181b;
+@define-color gg_base    #1c1d21;
+@define-color gg_panel   #2a2b31;
+@define-color gg_orange  #fb9a2c;
+@define-color gg_hood    #e0831c;
+@define-color gg_yellow  #ffcf3f;
+@define-color gg_ink     #fff4e6;
+@define-color gg_dim     #a8a4a6;
+@define-color gg_red     #c8172f;
+@define-color gg_line    #0d0d10;   /* ink outlines */
+@define-color gg_on      #0d0d10;   /* text on her orange */
+@define-color gg_shadow  #0d0d10;   /* hard ink shadow */
+
+/* GTK3 (Adwaita) named colours */
+@define-color theme_bg_color @gg_bg;
+@define-color theme_base_color @gg_base;
+@define-color theme_fg_color @gg_ink;
+@define-color theme_text_color @gg_ink;
+@define-color theme_selected_bg_color @gg_orange;
+@define-color theme_selected_fg_color @gg_on;
+@define-color insensitive_bg_color @gg_panel;
+@define-color insensitive_fg_color @gg_dim;
+@define-color borders @gg_line;
+@define-color theme_unfocused_bg_color @gg_bg;
+@define-color theme_unfocused_base_color @gg_base;
+@define-color theme_unfocused_fg_color @gg_ink;
+
+/* GTK4 / libadwaita named colours */
+@define-color window_bg_color @gg_bg;
+@define-color window_fg_color @gg_ink;
+@define-color view_bg_color @gg_base;
+@define-color view_fg_color @gg_ink;
+@define-color headerbar_bg_color @gg_panel;
+@define-color headerbar_fg_color @gg_ink;
+@define-color headerbar_border_color @gg_line;
+@define-color popover_bg_color @gg_base;
+@define-color popover_fg_color @gg_ink;
+@define-color card_bg_color @gg_panel;
+@define-color card_fg_color @gg_ink;
+@define-color dialog_bg_color @gg_bg;
+@define-color sidebar_bg_color @gg_panel;
+@define-color sidebar_fg_color @gg_ink;
+@define-color accent_color @gg_orange;
+@define-color accent_bg_color @gg_orange;
+@define-color accent_fg_color @gg_on;
+@define-color destructive_color @gg_red;
+@define-color destructive_bg_color @gg_red;
+@define-color success_color #a8d672;
+@define-color warning_color #ffc06a;
+@define-color error_color @gg_red;
+
+* { outline-color: @gg_hood; }
+window, .background, dialog, messagedialog { background-color: @gg_bg; color: @gg_ink; }
+
+/* header bars: yellow strip with a black bottom edge, like a sticker label */
+headerbar, .titlebar, .csd headerbar {
+    background: @gg_panel; color: @gg_ink; box-shadow: none;
+    border-bottom: 3px solid @gg_line;
+}
+headerbar .title, headerbar label { font-weight: 700; color: @gg_ink; }
+
+/* buttons: cream pills with a black outline and a hard drop shadow */
+button {
+    background: @gg_base; color: @gg_ink; border: 2px solid @gg_line; border-radius: 4px;
+    box-shadow: 2px 2px 0 @gg_shadow; padding: 4px 12px; font-weight: 600;
+}
+button:hover { background: @gg_yellow; color: @gg_on; }
+button:active, button:checked { background: @gg_orange; box-shadow: 0 0 0 @gg_shadow; color: @gg_on; }
+button.flat, headerbar button.flat { background: transparent; border-color: transparent; box-shadow: none; }
+button.flat:hover { background: alpha(@gg_orange, 0.35); border-color: @gg_line; }
+button.suggested-action, button.default { background: @gg_orange; color: @gg_on; }
+button.destructive-action { background: @gg_red; color: #fff4e6; }
+button:disabled { background: @gg_panel; color: @gg_dim; box-shadow: none; border-color: @gg_dim; }
+
+/* inputs */
+entry, spinbutton, searchentry, .entry {
+    background: @gg_base; color: @gg_ink; border: 2px solid @gg_line; border-radius: 4px; box-shadow: none;
+}
+entry:focus, searchentry:focus { border-color: @gg_hood; box-shadow: 0 0 0 2px alpha(@gg_hood, 0.35); }
+
+/* lists, views, sidebars */
+.view, treeview, iconview, list, listview, gridview, textview text, .content-view { background: @gg_base; color: @gg_ink; }
+.sidebar, placessidebar, stacksidebar, .navigation-sidebar { background: @gg_panel; border-right: 2px solid @gg_line; }
+row:hover, .view:hover, treeview.view:hover { background: alpha(@gg_yellow, 0.55); color: @gg_on; }
+row:selected, .view:selected, treeview.view:selected, iconview:selected, selection, *:selected {
+    background: @gg_orange; color: @gg_on;
+}
+treeview.view header button { background: @gg_panel; border-radius: 0; box-shadow: none; border-width: 0 0 2px 0; }
+
+/* menus and popovers: cream sticker cards */
+menu, .menu, .context-menu, popover contents, popover.background > contents {
+    background: @gg_base; color: @gg_ink; border: 2px solid @gg_line; border-radius: 4px;
+}
+menuitem:hover, modelbutton:hover, popover modelbutton:hover { background: @gg_yellow; color: @gg_on; }
+
+/* switches, checks, scales, progress */
+switch { background: @gg_panel; border: 2px solid @gg_line; border-radius: 4px; }
+switch:checked { background: @gg_orange; color: @gg_on; }
+switch slider, switch > slider { background: @gg_ink; border-radius: 4px; border: 0; }
+check, radio { background: @gg_base; border: 2px solid @gg_line; }
+check:checked, radio:checked { background: @gg_orange; color: @gg_on; }
+scale trough, progressbar trough, levelbar trough { background: @gg_base; border: 2px solid @gg_line; border-radius: 4px; min-height: 8px; }
+scale highlight, progressbar progress, levelbar block.filled { background: @gg_hood; border-radius: 4px; color: @gg_on; }
+scale slider { background: @gg_yellow; border: 2px solid @gg_line; border-radius: 4px; color: @gg_on; }
+
+/* tabs */
+notebook header tab, tabbar tab { border-radius: 4px 4px 0 0; }
+notebook header tab:checked, tabbar tab:selected { background: @gg_yellow; border: 2px solid @gg_line; border-bottom: 0; color: @gg_on; }
+
+scrollbar slider { background: @gg_hood; border-radius: 4px; min-width: 8px; min-height: 8px; border: 2px solid @gg_bg; color: @gg_on; }
+tooltip, tooltip.background { background: @gg_ink; color: @gg_yellow; border-radius: 4px; }
+link, *:link { color: #ffc06a; }
+infobar { background: @gg_yellow; border: 2px solid @gg_line; color: @gg_on; }
+
+/* rnote paints its colour swatches with its own @colorpad_color / @colorsetter_color; the cream pill
+   above (and its hover / checked fills) would hide them, so hand those buttons their swatch colour
+   back -- kept last so it also wins over button:hover and button:checked */
+.colorpad, button.colorpad, button.colorpad:hover, button.colorpad:checked, button.colorpad:active {
+    background: @colorpad_color; color: @colorpad_fg_color;
+}
+.colorsetter, button.colorsetter, button.colorsetter:hover, button.colorsetter:checked, button.colorsetter:active {
+    background: @colorsetter_color; color: @colorsetter_fg_color;
+}
+button.colorpad:checked, button.colorsetter:checked { box-shadow: 0 0 0 3px @gg_hood; }
+
+/* toolbars (xournal++, thunar...): no pill per icon -- the buttons sit flat on the bar and only turn
+   into a sticker on hover (yellow) or when toggled on (orange); disabled icons stay visible, dimmed */
+toolbar { background: @gg_panel; border-bottom: 2px solid @gg_line; padding: 2px 4px; }
+toolbar button, toolbar toolbutton > button, toolbar togglebutton, toolbar menubutton > button {
+    background: transparent; border: 2px solid transparent; box-shadow: none; border-radius: 4px;
+    padding: 4px; margin: 1px; min-width: 0; min-height: 0;
+}
+toolbar button:hover, toolbar toolbutton > button:hover { background: @gg_yellow; border-color: @gg_line; color: @gg_on; }
+toolbar button:checked, toolbar toolbutton > button:checked, toolbar togglebutton:checked {
+    background: @gg_orange; border-color: @gg_line; box-shadow: 2px 2px 0 @gg_shadow; color: @gg_on; }
+toolbar button:disabled, toolbar toolbutton > button:disabled { background: transparent; border-color: transparent; }
+button:disabled image, toolbar button:disabled image { opacity: 0.35; -gtk-icon-effect: none; }
+toolbar separator { background: alpha(@gg_line, 0.3); min-width: 2px; margin: 6px 4px; }

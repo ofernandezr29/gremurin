@@ -37,7 +37,7 @@ draw_bold_text_with_bright_colors = false
 
 [colors.primary]
 foreground = "#fff4e6"
-background = "#1c130e"
+background = "#17181b"
 
 [colors.cursor]
 text = "#0d0d10"

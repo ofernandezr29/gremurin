@@ -4,7 +4,7 @@
 #
 #   ./install.sh            install (copy)
 #   ./install.sh --link     symlink instead of copy (edits in the repo apply live)
-#   ./install.sh --gtk      also import the GTK/libadwaita accent css
+#   ./install.sh --gtk      also install the GTK 3/4 theme (gtk.css; CyberArch's is kept as .pre-gremurin)
 #   ./install.sh --dry-run  only print what would happen
 #   ./install.sh --uninstall  put the .pre-gremurin backups back
 set -euo pipefail
@@ -68,7 +68,8 @@ if [ $UNINSTALL = 1 ]; then
     done
     for v in 3.0 4.0; do
         f="$CFG/gtk-$v/gtk.css"
-        [ -f "$f" ] && run sed -i '/gremurin.css/d' "$f"
+        [ -f "$f.pre-gremurin" ] && run mv "$f.pre-gremurin" "$f"
+        run rm -f "$CFG/gtk-$v/gremurin.css"
     done
     run rm -f "$CFG/gremurin/.installed"
     say "done. log out and back in (or reload Hyprland) to get your old setup."
@@ -120,11 +121,13 @@ if [ -f "$CFG/btop/btop.conf" ]; then
 fi
 
 if [ $GTK = 1 ]; then
+    # the whole GTK 3/4 theme (replaces CyberArch's gtk.css; the old one is kept as .pre-gremurin)
     for v in 3.0 4.0; do
-        run mkdir -p "$CFG/gtk-$v"
-        run cp "$REPO/config/gtk-$v/gremurin.css" "$CFG/gtk-$v/gremurin.css"
         f="$CFG/gtk-$v/gtk.css"
-        grep -qs 'gremurin.css' "$f" || { [ $DRY = 1 ] && echo "   would: prepend @import to $f" || sed -i '1i @import url("gremurin.css");' "$f" 2>/dev/null || echo '@import url("gremurin.css");' > "$f"; }
+        run mkdir -p "$CFG/gtk-$v"
+        [ -e "$f" ] && [ ! -e "$f.pre-gremurin" ] && run cp "$f" "$f.pre-gremurin"
+        run cp "$REPO/config/gtk-$v/gtk.css" "$f"
+        run rm -f "$CFG/gtk-$v/gremurin.css"
     done
 fi
 
