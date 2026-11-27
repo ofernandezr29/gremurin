@@ -50,7 +50,7 @@ Item {
             Row {
                 x: 2; y: 9
                 Repeater {
-                    model: Math.floor((zip.width - 4) / 7)
+                    model: Math.max(0, Math.floor((zip.width - 4) / 7))
                     Rectangle {
                         id: tooth
                         required property int index
