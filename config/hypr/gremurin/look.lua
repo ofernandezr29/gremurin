@@ -83,7 +83,7 @@ hl.animation({ leaf = "borderangle",   enabled = true, speed = 60,  bezier = "li
 hl.animation({ leaf = "fade",          enabled = true, speed = 3,   bezier = "smooth" })
 hl.animation({ leaf = "layersIn",      enabled = true, speed = 3.5, bezier = "pop",    style = "slide" })
 hl.animation({ leaf = "layersOut",     enabled = true, speed = 2,   bezier = "smooth", style = "fade" })
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 4,   bezier = "zip",    style = "slide" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 4.2, bezier = "pop",    style = "slidefade 12%" })   -- a little bounce; the shell drops the workspace tag (WorkspaceOsd.qml)
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "pop",   style = "slidevert" })
 
 -- orejas: our own plugin (plugin/orejas) — hood ears + stitching on the focused window.

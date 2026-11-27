@@ -36,6 +36,7 @@ ShellRoot {
     Clipboard {}
     Recorder {}
     OshiTV {}
+    WorkspaceOsd {}
     // touch the singleton so the notification server starts right away
     Component.onCompleted: Hub.dnd = false
 
