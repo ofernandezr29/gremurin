@@ -12,6 +12,9 @@ import Quickshell.Io
 //       qs -c gremurin ipc call notifs toggle | dnd
 //       qs -c gremurin ipc call osd volume
 //       qs -c gremurin ipc call screens open   (also pops up on its own when a screen is plugged in)
+//       qs -c gremurin ipc call clip toggle      (clipboard history, Super+C)
+//       qs -c gremurin ipc call oshi toggle      (oshi tv: hololive streams, Super+O)
+//       qs -c gremurin ipc call rec toggle       (screen recorder: choose / stop, Super+Alt+S)
 //       qs -c gremurin ipc call telon hola     (the hood unzipping, as at login; "test bye|brb|out|nap" zips it and reopens; lock/back: grem-lock)
 ShellRoot {
     id: shell
@@ -30,6 +33,9 @@ ShellRoot {
     Screens {}
     VolumeOsd { id: osd }
     Curtain {}
+    Clipboard {}
+    Recorder {}
+    OshiTV {}
     // touch the singleton so the notification server starts right away
     Component.onCompleted: Hub.dnd = false
 
@@ -53,6 +59,10 @@ ShellRoot {
             Hub.history = [c, b, a, ...Hub.history]
             Hub.popups = [c, b, a]
         }
+    }
+    IpcHandler {
+        target: "clip"
+        function toggle(): void { Hub.clipOpen = !Hub.clipOpen }
     }
     IpcHandler {
         target: "bt"

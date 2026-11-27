@@ -44,6 +44,8 @@ Item {
     property real gigiStart: 0
     property var now: new Date()
     property var sysItems: []          // [{icon, value, label, detail}] for the system pocket
+    property bool recOn: false         // the screen recorder is running (Recorder.qml)
+    property real recStart: 0
 
     // what the panel needs to know: the band (exclusive zone) and the hanging tag (input mask)
     readonly property alias bandItem: bandHit
@@ -66,6 +68,7 @@ Item {
     signal wifiClick(var button, real centerX)
     signal sysClick(var button)
     signal gigiClick(var button)
+    signal recClick()
 
     implicitHeight: hood.bandBottom + clock.height + 4
 
@@ -204,6 +207,33 @@ Item {
         y: root.midY - height / 2
         spacing: 8
 
+        // recording: a scarf-red patch with a blinking dot and the time; click stops
+        Pocket {
+            visible: root.recOn
+            anchors.verticalCenter: parent.verticalCenter
+            tone: Theme.red
+            lining: Theme.cream
+            clickable: true
+            padding: 9
+            onClicked: root.recClick()
+            Row {
+                spacing: 6
+                anchors.verticalCenter: parent.verticalCenter
+                Rectangle {
+                    width: 10; height: 10; radius: 5; color: Theme.cream; anchors.verticalCenter: parent.verticalCenter
+                    SequentialAnimation on opacity { running: root.recOn; loops: Animation.Infinite
+                        NumberAnimation { to: 0.25; duration: 500 } NumberAnimation { to: 1; duration: 500 } }
+                }
+                Txt {
+                    id: recTxt
+                    property real tick: Date.now()
+                    Timer { running: root.recOn; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: recTxt.tick = Date.now() }
+                    readonly property int secs: Math.max(0, Math.floor(tick / 1000 - root.recStart))
+                    text: "rec " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")
+                    font.pixelSize: 13; color: Theme.cream
+                }
+            }
+        }
         MediaPocket {
             visible: root.mediaTitle.length > 0
             anchors.verticalCenter: parent.verticalCenter

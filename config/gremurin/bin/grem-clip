@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""gremurin clipboard history (no cliphist needed).
+
+  wl-paste --watch grem-clip store     autostart: keeps every copy (text and images)
+  grem-clip list                       JSON list, newest first (pinned ones first)
+  grem-clip copy ID                    put that entry back on the clipboard
+  grem-clip pin ID | unpin ID | delete ID | clear   (clear keeps the pinned ones)
+
+Stored in ~/.local/share/gremurin/clip/ (index.json + one file per entry). Copies that
+password managers mark as sensitive are skipped, and so are ones from the copy we just did.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+DIR = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "gremurin", "clip")
+INDEX = os.path.join(DIR, "index.json")
+KEEP = 150                 # unpinned entries kept
+MAX_TEXT = 2 * 1024 * 1024
+IMAGE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
+SECRET_TYPES = ("x-kde-passwordManagerHint",)
+
+
+def load():
+    try:
+        with open(INDEX) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def save(items):
+    os.makedirs(DIR, exist_ok=True)
+    tmp = INDEX + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(items, f, ensure_ascii=False)
+    os.replace(tmp, INDEX)
+
+
+def trim(items):
+    unpinned = [i for i in items if not i.get("pinned")]
+    for old in unpinned[KEEP:]:
+        items.remove(old)
+        try:
+            os.remove(os.path.join(DIR, old["file"]))
+        except OSError:
+            pass
+    return items
+
+
+def store():
+    if os.environ.get("CLIPBOARD_STATE") in ("sensitive", "clear", "nil"):
+        sys.stdin.buffer.read()
+        return
+    data = sys.stdin.buffer.read()
+    try:
+        types = subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True, timeout=3).stdout.split()
+    except (OSError, subprocess.TimeoutExpired):
+        types = []
+    if any(t in types for t in SECRET_TYPES):
+        return
+    image = next((t for t in IMAGE_TYPES if t in types), None)
+    if image:
+        try:
+            data = subprocess.run(["wl-paste", "-t", image], capture_output=True, timeout=5).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return
+        kind, ext = "image", "." + image.split("/")[1]
+    else:
+        if not data.strip() or len(data) > MAX_TEXT:
+            return
+        kind, ext = "text", ".txt"
+    digest = hashlib.sha1(data).hexdigest()[:16]
+    items = load()
+    old = next((i for i in items if i["id"] == digest), None)
+    if old:                                   # copied again: just move it to the top
+        items.remove(old)
+        old["time"] = int(time.time())
+        items.insert(0, old)
+        save(items)
+        return
+    os.makedirs(DIR, exist_ok=True)
+    with open(os.path.join(DIR, digest + ext), "wb") as f:
+        f.write(data)
+    entry = {"id": digest, "kind": kind, "file": digest + ext, "time": int(time.time()), "pinned": False}
+    if kind == "text":
+        text = data.decode("utf-8", "replace")
+        entry["preview"] = text[:400]
+        entry["chars"] = len(text)
+        entry["lines"] = text.rstrip("\n").count("\n") + 1
+    else:
+        entry["mime"] = image
+        entry["bytes"] = len(data)
+    items.insert(0, entry)
+    save(trim(items))
+
+
+def find(items, ident):
+    for i in items:
+        if i["id"] == ident:
+            return i
+    sys.exit(f"grem-clip: no entry {ident}")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
+    if cmd == "store":
+        return store()
+    items = load()
+    if cmd == "list":
+        items = [i for i in items if os.path.exists(os.path.join(DIR, i["file"]))]
+        items.sort(key=lambda i: (not i.get("pinned"), -i["time"]))
+        for i in items:
+            i["path"] = os.path.join(DIR, i["file"])
+        print(json.dumps(items, ensure_ascii=False))
+        return
+    if cmd == "clear":
+        keep = [i for i in items if i.get("pinned")]
+        for i in items:
+            if not i.get("pinned"):
+                try:
+                    os.remove(os.path.join(DIR, i["file"]))
+                except OSError:
+                    pass
+        return save(keep)
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    e = find(items, sys.argv[2])
+    if cmd == "copy":
+        path = os.path.join(DIR, e["file"])
+        args = ["wl-copy"] + (["-t", e.get("mime", "image/png")] if e["kind"] == "image" else [])
+        with open(path, "rb") as f:
+            subprocess.Popen(args, stdin=f, start_new_session=True)
+    elif cmd in ("pin", "unpin"):
+        e["pinned"] = cmd == "pin"
+        save(items)
+    elif cmd == "delete":
+        items.remove(e)
+        try:
+            os.remove(os.path.join(DIR, e["file"]))
+        except OSError:
+            pass
+        save(items)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

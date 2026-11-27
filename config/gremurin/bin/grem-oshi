@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Oshi TV backend: who of your oshis is live or has a stream coming up (public YouTube pages, no API key).
+
+  grem-oshi check            JSON list, one per oshi: {name, id, state: live|upcoming|none|error,
+                             title, start (epoch), url, video, thumb, avatar}; also cached on disk
+  grem-oshi cached           the last check, without asking YouTube
+  grem-oshi resolve @handle  {id, name, avatar} of a channel (to add an oshi)
+  grem-oshi add @handle | remove ID | list
+
+Oshis live in ~/.config/gremurin/oshis.json ([{name, id, handle}]); avatars are cached in
+~/.cache/gremurin/oshi/. Same scraping as grem-gigi-live: the channel's /live page.
+"""
+import concurrent.futures as cf
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+CFG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "gremurin", "oshis.json")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "gremurin", "oshi.json")
+AVATARS = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "gremurin", "oshi")
+# Gigi and the rest of hololive -Justice- (her unit) until you pick your own (Armario or `grem-oshi add`)
+DEFAULT = [{"name": "Gigi Murin", "id": "UCDHABijvPBnJm7F-KlNME3w", "handle": "@holoen_gigimurin"},
+           {"name": "Cecilia Immergreen", "id": "UCvN5h1ShZtc7nly3pezRayg", "handle": "@holoen_ceciliaimmergreen"},
+           {"name": "Elizabeth Rose Bloodflame", "id": "UCW5uhrG1eCBYditmhL0Ykjw", "handle": "@holoen_erbloodflame"},
+           {"name": "Raora Panthera", "id": "UCl69AEx4MdqMZH7Jtsm7Tig", "handle": "@holoen_raorapanthera"}]
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+      "Accept-Language": "en", "Cookie": "CONSENT=YES+1; SOCS=CAI"}
+
+
+def fetch(url, binary=False):
+    data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read()
+    return data if binary else data.decode("utf-8", "replace")
+
+
+def oshis():
+    try:
+        with open(CFG) as f:
+            v = json.load(f)
+            return v if isinstance(v, list) else DEFAULT
+    except (OSError, ValueError):
+        return DEFAULT
+
+
+def save_oshis(v):
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    with open(CFG + ".tmp", "w") as f:
+        json.dump(v, f, ensure_ascii=False, indent=1)
+    os.replace(CFG + ".tmp", CFG)
+
+
+def avatar(cid, url=None):
+    path = os.path.join(AVATARS, cid + ".jpg")
+    if os.path.exists(path):
+        return path
+    try:
+        if not url:
+            html = fetch(f"https://www.youtube.com/channel/{cid}")
+            m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+            url = m.group(1) if m else None
+        if url:
+            os.makedirs(AVATARS, exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(fetch(url, binary=True))
+            return path
+    except Exception:
+        pass
+    return ""
+
+
+def check_one(o):
+    cid = o["id"]
+    r = {"name": o.get("name", cid), "id": cid, "state": "none", "title": "", "start": 0,
+         "url": f"https://www.youtube.com/channel/{cid}/streams", "video": "", "thumb": "", "avatar": avatar(cid)}
+    try:
+        html = fetch(f"https://www.youtube.com/channel/{cid}/live")
+    except Exception as e:
+        r.update(state="error", error=str(e)[:100])
+        return r
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+    if not canon or "watch?v=" not in canon.group(1):
+        return r
+    owner = re.search(r'"videoDetails":\{"videoId":"[^"]+","title":"(?:[^"\\]|\\.)*","lengthSeconds":"\d+","channelId":"([^"]+)"', html)
+    if owner and owner.group(1) != cid:
+        return r                               # a collab on someone else's channel
+    vid = canon.group(1).split("watch?v=")[1][:11]
+    title = re.search(r'"videoDetails":\{"videoId":"[^"]+","title":"((?:[^"\\]|\\.)*)"', html)
+    r["title"] = json.loads(f'"{title.group(1)}"') if title else ""
+    r["video"] = vid
+    r["url"] = f"https://www.youtube.com/watch?v={vid}"
+    r["thumb"] = f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"
+    sched = re.search(r'"scheduledStartTime":"(\d+)"', html)
+    if sched:
+        r["start"] = int(sched.group(1))
+    live = re.search(r'"isLiveNow":(true|false)', html)
+    if live and live.group(1) == "true":
+        r["state"] = "live"
+        st = re.search(r'"startTimestamp":"([^"]+)"', html)
+        if st:
+            try:
+                from datetime import datetime
+                r["start"] = int(datetime.fromisoformat(st.group(1)).timestamp())
+            except ValueError:
+                pass
+    elif r["start"]:
+        # free-chat / schedule frames sit weeks ahead forever: not a real stream
+        r["state"] = "upcoming" if time.time() - 6 * 3600 < r["start"] < time.time() + 14 * 86400 else "none"
+    return r
+
+
+def check():
+    os_ = oshis()
+    with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        res = list(ex.map(check_one, os_))
+    order = {"live": 0, "upcoming": 1, "none": 2, "error": 3}
+    res.sort(key=lambda r: (order[r["state"]], r["start"] if r["state"] == "upcoming" else 0))
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE + ".tmp", "w") as f:
+        json.dump({"checked": int(time.time()), "oshis": res}, f, ensure_ascii=False)
+    os.replace(STATE + ".tmp", STATE)
+    return res
+
+
+def resolve(handle):
+    h = handle.strip()
+    if h.startswith("https://"):
+        url = h
+    elif h.startswith("UC") and len(h) == 24:
+        url = f"https://www.youtube.com/channel/{h}"
+    else:
+        url = "https://www.youtube.com/" + (h if h.startswith("@") else "@" + h)
+    html = fetch(url)
+    cid = re.search(r'<meta itemprop="identifier" content="(UC[^"]+)"', html) or \
+        re.search(r'"externalId":"(UC[^"]+)"', html) or re.search(r'"channelId":"(UC[^"]+)"', html)
+    name = re.search(r'<meta property="og:title" content="([^"]+)"', html)
+    img = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+    if not cid:
+        raise SystemExit(f"grem-oshi: no encuentro el canal {handle}")
+    import html as H
+    out = {"id": cid.group(1), "name": H.unescape(name.group(1)) if name else cid.group(1),
+           "handle": h if h.startswith("@") else ""}
+    out["avatar"] = avatar(out["id"], img.group(1) if img else None)
+    return out
+
+
+def main():
+    a = sys.argv[1:] or ["cached"]
+    if a[0] == "check":
+        print(json.dumps(check(), ensure_ascii=False))
+    elif a[0] == "cached":
+        try:
+            with open(STATE) as f:
+                print(json.dumps(json.load(f)["oshis"], ensure_ascii=False))
+        except (OSError, ValueError, KeyError):
+            print("[]")
+    elif a[0] == "resolve" and len(a) == 2:
+        print(json.dumps(resolve(a[1]), ensure_ascii=False))
+    elif a[0] == "add" and len(a) == 2:
+        r = resolve(a[1])
+        v = [o for o in oshis() if o["id"] != r["id"]] + [{"name": r["name"], "id": r["id"], "handle": r["handle"]}]
+        save_oshis(v)
+        print(json.dumps(r, ensure_ascii=False))
+    elif a[0] == "remove" and len(a) == 2:
+        save_oshis([o for o in oshis() if o["id"] != a[1]])
+    elif a[0] == "list":
+        print(json.dumps(oshis(), ensure_ascii=False))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

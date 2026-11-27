@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""gremurin screen recorder (wf-recorder + ffmpeg); the shell's Recorder.qml drives it.
+
+  grem-rec run region|window|screen none|system|mic
+        picks the area, records until SIGINT/SIGTERM, prints JSON lines:
+        {"event":"start","file":...} … {"event":"done","file":...,"duration":s}  (or {"event":"cancel"})
+  grem-rec gif FILE            → FILE.gif next to it (2-pass palette, 12 fps, 720 px wide)
+  grem-rec trim FILE FROM TO   → FILE-recorte.mp4 (seconds; stream copy, so it cuts on keyframes)
+  grem-rec info FILE           → {"duration": s, "bytes": n}
+Videos go to ~/Videos/Grabaciones (xdg VIDEOS dir).
+"""
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+
+def out(**kw):
+    print(json.dumps(kw, ensure_ascii=False), flush=True)
+
+
+def videos_dir():
+    try:
+        d = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        d = ""
+    if not d or os.path.normpath(d) == os.path.normpath(os.path.expanduser("~")):
+        d = os.path.expanduser("~/Videos")
+    d = os.path.join(d, "Grabaciones")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def hypr(what):
+    return json.loads(subprocess.run(["hyprctl", what, "-j"], capture_output=True, text=True).stdout or "{}")
+
+
+def duration(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+def run(mode, audio):
+    args = ["wf-recorder", "-y"]
+    if mode == "region":
+        r = subprocess.run(["slurp", "-b", "0d0d1066", "-c", "fb9a2cff", "-s", "ffcf3f22", "-w", "3"],
+                           capture_output=True, text=True)
+        if r.returncode != 0 or not r.stdout.strip():
+            return out(event="cancel")
+        args += ["-g", r.stdout.strip()]
+    elif mode == "window":
+        w = hypr("activewindow")
+        if not w.get("size"):
+            return out(event="cancel", error="no hay ventana activa")
+        (x, y), (ww, hh) = w["at"], w["size"]
+        args += ["-g", f"{x},{y} {ww}x{hh}"]
+    else:
+        mon = next((m for m in hypr("monitors") if m.get("focused")), None)
+        if mon:
+            args += ["-o", mon["name"]]
+    if audio == "system":
+        sink = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True).stdout.strip()
+        args += [f"--audio={sink}.monitor"] if sink else ["--audio"]
+    elif audio == "mic":
+        args += ["--audio"]
+    path = os.path.join(videos_dir(), time.strftime("grem-%Y%m%d-%H%M%S.mp4"))
+    args += ["-f", path]
+    p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    stop = lambda *_: p.send_signal(signal.SIGINT)
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    time.sleep(0.4)
+    if p.poll() is not None:
+        return out(event="cancel", error=p.stderr.read().decode(errors="replace")[-200:])
+    out(event="start", file=path, start=time.time())
+    p.wait()
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return out(event="cancel", error="no se grabó nada")
+    out(event="done", file=path, duration=duration(path), bytes=os.path.getsize(path))
+
+
+def gif(path):
+    dst = os.path.splitext(path)[0] + ".gif"
+    pal = dst + ".palette.png"
+    flt = "fps=12,scale='min(720,iw)':-1:flags=lanczos"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf", flt + ",palettegen", pal], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-i", pal, "-lavfi", flt + "[x];[x][1:v]paletteuse",
+                    dst], check=True)
+    os.remove(pal)
+    out(event="gif", file=dst, bytes=os.path.getsize(dst))
+
+
+def trim(path, a, b):
+    dst = os.path.splitext(path)[0] + "-recorte.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-to", str(b), "-i", path, "-c", "copy", dst],
+                   check=True)
+    out(event="trim", file=dst, duration=duration(dst), bytes=os.path.getsize(dst))
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) >= 1 and a[0] == "run":
+        return run(a[1] if len(a) > 1 else "screen", a[2] if len(a) > 2 else "none")
+    if len(a) == 2 and a[0] == "gif":
+        return gif(a[1])
+    if len(a) == 4 and a[0] == "trim":
+        return trim(a[1], float(a[2]), float(a[3]))
+    if len(a) == 2 and a[0] == "info":
+        return out(duration=duration(a[1]), bytes=os.path.getsize(a[1]))
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -20,6 +20,9 @@ hl.bind(M .. " + Escape",        qs("power", "toggle"),  { desc = "shell: power 
 hl.bind(M .. " + N",             qs("notifs", "toggle"), { desc = "shell: gremlin mail" })
 hl.bind(M .. " + SHIFT + N",     qs("notifs", "dnd"),    { desc = "shell: do not disturb" })
 hl.bind(M .. " + SHIFT + P",     qs("screens", "open"),  { desc = "shell: screens (mirror / extend)" })
+hl.bind(M .. " + C",             qs("clip", "toggle"),   { desc = "shell: clipboard history" })
+hl.bind(M .. " + O",             qs("oshi", "toggle"),   { desc = "shell: oshi tv (hololive streams)" })
+hl.bind(M .. " + I",             exec(GREM_BIN .. "grem-armario"), { desc = "shell: armario (gremurin settings)" })
 hl.bind("XF86Display",           qs("screens", "open"))
 hl.bind(M .. " + L",             exec("loginctl lock-session"), { desc = "shell: lock" })
 hl.bind(M .. " + W",             exec(GREM_BIN .. "grem-wall next"), { desc = "shell: next wallpaper" })
@@ -30,6 +33,7 @@ hl.bind(M .. " + SHIFT + R",     exec("pkill -x qs; qs -c gremurin -d"), { desc 
 hl.bind("Print",                 exec(GREM_BIN .. "grem-shot screen"), { desc = "screenshots: whole screen" })
 hl.bind(M .. " + SHIFT + S",     exec(GREM_BIN .. "grem-shot region"), { desc = "screenshots: region" })
 hl.bind(M .. " + Print",         exec(GREM_BIN .. "grem-shot window"), { desc = "screenshots: active window" })
+hl.bind(M .. " + ALT + S",       qs("rec", "toggle"),    { desc = "screenshots: record screen / stop" })
 
 -- windows
 hl.bind(M .. " + Q",             hl.dsp.window.close(),                   { desc = "windows: close" })

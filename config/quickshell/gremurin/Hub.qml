@@ -14,6 +14,15 @@ Singleton {
     property bool calOpen: false
     property bool wifiOpen: false
     property bool btOpen: false
+    property bool clipOpen: false
+    property bool oshiOpen: false
+    // screen recorder (Recorder.qml): chooser open, recording now (+ when it started), result card
+    property bool recChoose: false
+    property bool recOn: false
+    property real recStart: 0
+    property string recFile: ""
+    property bool recDone: false
+    signal recStopRequested()
     property real btAnchorX: 99999
     property real wifiAnchorX: 99999     // screen x of the wifi pin's centre (the card opens under it)
     // Gigi's channel, filled by the bar (grem-gigi-live) and read by the calendar

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Armario (~/Proyectos/armario): the gremurin settings app. grem-armario [estado|telon|fondo|oshis|atajos]
+exec "${ARMARIO:-$HOME/Proyectos/armario/armario.sh}" "$@"

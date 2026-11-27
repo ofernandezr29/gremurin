@@ -184,6 +184,9 @@ PanelWindow {
         gigiTitle: bar.gigiTitle
         gigiStart: bar.gigiStart
         now: clock.date
+        recOn: Hub.recOn
+        recStart: Hub.recStart
+        onRecClick: Hub.recStopRequested()
         btState: !bar.btAdapter ? -1 : !bar.btAdapter.enabled ? 0 : bar.btConnected.length > 0 ? 2 : 1
 
         trayModel: SystemTray.items
