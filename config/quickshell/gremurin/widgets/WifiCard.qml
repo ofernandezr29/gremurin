@@ -33,12 +33,11 @@ Item {
     implicitWidth: 360 + 6
     implicitHeight: card.height + 6
 
-    Rectangle { x: 6; y: 6; width: card.width; height: card.height; radius: 22; color: Theme.orange
-                border.color: Theme.ink; border.width: Theme.stroke }
+    Rectangle { x: 6; y: 6; width: card.width; height: card.height; radius: 22; color: Theme.ink }
     Rectangle {
         id: card
         width: 360
-        height: header.height + content.implicitHeight + 26
+        height: header.height + content.implicitHeight + 40
         radius: 22
         color: Theme.bg1
         clip: true
@@ -49,14 +48,9 @@ Item {
             width: parent.width; height: 70
             Rectangle { width: parent.width; height: parent.height; radius: 22; color: Theme.orange }
             Rectangle { y: 30; width: parent.width; height: parent.height - 30; color: Theme.orange }
-            Rectangle { y: parent.height - 7; width: parent.width; height: 7; color: Qt.darker(Theme.orange, 1.12) }
-            Row {
-                x: 4; y: parent.height - 7
-                Repeater { model: Math.max(0, Math.ceil(header.width / 5)); Rectangle { width: 5; height: 7; color: "transparent"
-                           Rectangle { x: 2; width: 1.2; height: 7; color: Theme.ink; opacity: 0.28 } } }
-            }
-            Rectangle { y: parent.height - 7; width: parent.width; height: 1.5; color: Theme.ink }
-            Rectangle { y: parent.height; width: parent.width; height: Theme.stroke; color: Theme.ink }
+            // the hood's zipper + jagged teeth along the bottom, and the X tape patch
+            HoodHem { y: parent.height - 2; width: parent.width; height: 19; z: 2 }
+            XTape { x: parent.width - 138; y: 9; width: 46; height: 26; rotation: -8 }
             Row {
                 x: 22; y: 7; spacing: 6
                 Repeater { model: Math.max(0, Math.floor((header.width - 44) / 10))
@@ -74,7 +68,7 @@ Item {
                     width: 220; elide: Text.ElideRight
                 }
             }
-            // on/off switch, sticker style
+            // on/off switch: scarf red with a silver knob
             Item {
                 visible: root.hasWifi
                 anchors.right: parent.right; anchors.rightMargin: 20; y: 22
@@ -82,12 +76,13 @@ Item {
                 Rectangle { x: 3; y: 3; width: 54; height: 28; radius: 14; color: Theme.ink }
                 Rectangle {
                     width: 54; height: 28; radius: 14
-                    color: root.wifiOn ? Theme.lime : Theme.bg2
+                    color: root.wifiOn ? Theme.red : Theme.bg2
                     border.color: Theme.ink; border.width: Theme.stroke
                     Rectangle {
                         x: root.wifiOn ? parent.width - width - 4 : 4; y: 4
                         width: 20; height: 20; radius: 10
-                        color: Theme.cream; border.color: Theme.ink; border.width: Theme.stroke
+                        color: Theme.silver; border.color: Theme.ink; border.width: Theme.stroke
+                        Rectangle { x: 4; y: 3; width: 7; height: 3; radius: 1.5; rotation: -30; color: "white"; opacity: 0.8 }
                         Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                     }
                 }
@@ -97,7 +92,7 @@ Item {
 
         Column {
             id: content
-            x: 14; y: header.height + 12
+            x: 14; y: header.height + 26
             width: parent.width - 28
             spacing: 4
 
@@ -113,7 +108,7 @@ Item {
                     visible: root.wifiOn
                     anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
                     text: root.scanning ? "buscando…" : "actualizar"
-                    color: rs.containsMouse ? Theme.yellow : Theme.orange2
+                    color: rs.containsMouse ? Theme.orange : Theme.orange2
                     font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Bold
                     MouseArea { id: rs; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor; onClicked: root.rescan() }
@@ -147,7 +142,7 @@ Item {
                                 anchors.fill: parent; radius: 12
                                 color: rowItem.modelData.connected ? Qt.rgba(Theme.orange.r, Theme.orange.g, Theme.orange.b, 0.16)
                                      : rm.containsMouse || rowItem.open ? Theme.bg2 : "transparent"
-                                border.color: rowItem.modelData.connected ? Theme.orange : "transparent"; border.width: 1.5
+                                border.color: rowItem.modelData.connected ? Theme.red : "transparent"; border.width: 1.5
                             }
                             Row {
                                 x: 10; y: 0; height: 42; spacing: 10
@@ -236,7 +231,7 @@ Item {
                                     }
                                     Rectangle {
                                         width: 96; height: 30; radius: 15
-                                        color: pass.text.length >= 8 ? (cb.containsMouse ? Theme.orange : Theme.yellow) : Theme.bg2
+                                        color: pass.text.length >= 8 ? (cb.containsMouse ? Theme.orange : Theme.orange) : Theme.bg2
                                         border.color: Theme.ink; border.width: Theme.stroke
                                         Text { anchors.centerIn: parent; text: "Conectar"; color: Theme.ink
                                                font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Black }
@@ -254,7 +249,7 @@ Item {
                                         Rectangle {
                                             required property var modelData
                                             width: bt.implicitWidth + 26; height: 28; radius: 14
-                                            color: ab.containsMouse ? (modelData[1] === "forget" ? Theme.pink : Theme.yellow) : Theme.bg1
+                                            color: ab.containsMouse ? (modelData[1] === "forget" ? Theme.rose : Theme.orange) : Theme.bg1
                                             border.color: Theme.ink; border.width: Theme.stroke
                                             Text { id: bt; anchors.centerIn: parent; text: modelData[0]
                                                    color: ab.containsMouse ? Theme.ink : Theme.cream
@@ -284,7 +279,7 @@ Item {
                 Text {
                     x: 6; anchors.verticalCenter: parent.verticalCenter
                     text: "más ajustes de red…"
-                    color: ms.containsMouse ? Theme.yellow : Theme.muted
+                    color: ms.containsMouse ? Theme.orange : Theme.muted
                     font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Bold
                     MouseArea { id: ms; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor; onClicked: root.openSettings() }
@@ -292,6 +287,9 @@ Item {
             }
         }
     }
+    // the active window's edge: orange with the red lining
     Rectangle { width: card.width; height: card.height; radius: 22; color: "transparent"
-                border.color: Theme.ink; border.width: Theme.stroke }
+                border.color: Theme.orange; border.width: 3 }
+    Rectangle { x: 3; y: 3; width: card.width - 6; height: card.height - 6; radius: 19; color: "transparent"
+                border.color: Theme.red; border.width: 1.4; opacity: 0.9 }
 }

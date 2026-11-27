@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import "widgets"
 
-// Volume band-aid that pops up at the bottom when the volume changes.
+// Volume zipper (widgets/Osd.qml) that pops up at the bottom when the volume changes.
 Scope {
     id: root
     property bool shown: false

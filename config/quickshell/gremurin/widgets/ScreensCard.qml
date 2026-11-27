@@ -23,9 +23,9 @@ Item {
         { key: "above", label: "▲ above" }
     ]
     readonly property var entries: [
-        { key: "mirror",   label: "mirror",        hint: "same thing on both",  tone: Theme.yellow },
+        { key: "mirror",   label: "mirror",        hint: "same thing on both",  tone: Theme.orange2 },
         { key: "extend",   label: "extend",        hint: "more room for windows", tone: Theme.orange2 },
-        { key: "only-ext", label: "only the new one", hint: "laptop panel off",  tone: Theme.pink },
+        { key: "only-ext", label: "only the new one", hint: "laptop panel off",  tone: Theme.rose },
         { key: "only-int", label: "only the laptop", hint: "ignore the new one", tone: Theme.silver }
     ]
     function modeOf(i) { return entries[i].key === "extend" ? sides[side].key : entries[i].key }
@@ -116,7 +116,7 @@ Item {
                                                                          : tile.modelData.key === root.current
                                 x: parent.width - width - 4; y: 4; rotation: 6; width: nowT.width + 12; height: 18; radius: 9
                                 color: Theme.ink
-                                Text { id: nowT; anchors.centerIn: parent; text: "now"; color: Theme.lime
+                                Text { id: nowT; anchors.centerIn: parent; text: "now"; color: Theme.orange2
                                        font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Black }
                             }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; y: 100; text: tile.modelData.label
@@ -171,7 +171,7 @@ Item {
                 spacing: 8
                 Rectangle {
                     width: 22; height: 22; radius: 6
-                    color: root.remember ? Theme.lime : Theme.bg2
+                    color: root.remember ? Theme.red : Theme.bg2
                     border.color: root.remember ? Theme.ink : Theme.hair; border.width: Theme.stroke
                     Text { anchors.centerIn: parent; visible: root.remember; text: "✓"; color: Theme.ink
                            font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Black }
@@ -210,11 +210,11 @@ Item {
                     Rectangle {
                         width: 54; height: 54; radius: 27; color: Theme.bg2
                         border.color: Theme.red; border.width: 3
-                        Text { anchors.centerIn: parent; text: root.countdown; color: Theme.yellow
+                        Text { anchors.centerIn: parent; text: root.countdown; color: Theme.orange2
                                font.family: Theme.font; font.pixelSize: 24; font.weight: Font.Black }
                     }
                     Repeater {
-                        model: [ { k: "keep", label: "keep it", tone: Theme.lime, hint: "enter" },
+                        model: [ { k: "keep", label: "keep it", tone: Theme.orange, hint: "enter" },
                                  { k: "undo", label: "go back", tone: Theme.bg2, hint: "esc" } ]
                         Item {
                             id: b
