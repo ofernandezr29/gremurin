@@ -17,6 +17,8 @@ Item {
     property int closeMs: 950
     property int openMs: 1050
     property int holdMs: 650
+    property int revealMs: 420         // Gigi popping up once it is shut
+    property int hideMs: 260           // and ducking before it opens
     readonly property bool busy: anim.running
     visible: p > 0.001
 
@@ -113,13 +115,13 @@ Item {
             NumberAnimation { target: t; property: "p"; to: anim.mode === 0 ? 1 : t.p
                               duration: anim.mode === 0 ? t.closeMs * (1 - t.p) : 0; easing.type: Easing.InOutCubic }
             NumberAnimation { target: t; property: "reveal"; to: anim.mode === 0 ? 1 : t.reveal
-                              duration: anim.mode === 0 ? 420 : 0; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+                              duration: anim.mode === 0 ? t.revealMs : 0; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
         }
         PauseAnimation { duration: t.holdMs }
         SequentialAnimation {
             // opening
             NumberAnimation { target: t; property: "reveal"; to: anim.mode === 1 ? 0 : t.reveal
-                              duration: anim.mode === 1 ? 260 : 0; easing.type: Easing.InBack }
+                              duration: anim.mode === 1 ? t.hideMs : 0; easing.type: Easing.InBack }
             NumberAnimation { target: t; property: "p"; to: anim.mode === 1 ? 0 : t.p
                               duration: anim.mode === 1 ? t.openMs : 0; easing.type: Easing.InOutCubic }
         }

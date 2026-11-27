@@ -24,4 +24,4 @@ hl.layer_rule({ name = "grem-power",  match = { namespace = "^gremurin-power$" }
 hl.layer_rule({ name = "grem-keys",   match = { namespace = "^gremurin-keys$" },   animation = "popin 90%", blur = true })
 hl.layer_rule({ name = "grem-rofi",   match = { namespace = "^rofi$" },            animation = "popin 85%" })
 -- the «telón» (Curtain.qml) animates itself; no compositor fade on top
-hl.layer_rule({ name = "grem-telon",  match = { namespace = "^gremurin-telon$" },  no_anim = true })
+hl.layer_rule({ name = "grem-telon",  match = { namespace = "^gremurin-(ws)?telon$" },  no_anim = true })
