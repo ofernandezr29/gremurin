@@ -13,6 +13,28 @@ Everything here was made from scratch: the shell, the art and the configs.
 | ![lock](docs/screenshots/lock.png) | ![notifications](docs/screenshots/desk2.png) |
 | ![night](docs/screenshots/empty-night.png) | ![day](docs/screenshots/empty-day.png) |
 
+## Quick start
+
+Arch Linux, Hyprland ≥ 0.57 (Lua config).
+
+```sh
+git clone https://github.com/ofernandezr29/gremurin.git
+cd gremurin
+
+sudo pacman -S --needed hyprland quickshell rofi kitty hyprlock hypridle awww fastfetch \
+    grim slurp wl-clipboard cliphist wf-recorder libnotify brightnessctl playerctl \
+    wireplumber networkmanager upower power-profiles-daemon python librsvg curl \
+    ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
+# terminal font: ComicShannsMono Nerd Font (https://www.nerdfonts.com/font-downloads)
+
+./install.sh --dry-run   # look first
+./install.sh --gtk       # install (everything it replaces is kept as *.pre-gremurin)
+```
+
+Log out and pick Hyprland, or `hyprctl reload` + `qs -c gremurin -d` in a running session.
+Login screen, boot splash and the app themes (Spotify, Discord, Epiphany, Firefox) are optional
+and have their own steps below. `./install.sh --uninstall` puts your old files back.
+
 ## Design
 
 | motif | where |
@@ -48,6 +70,9 @@ config/btop/themes/             btop theme
 config/spicetify/Gremurin/      Spotify theme: hood top bar, pocket player, grem peeking
                                 (edit user.src.css, then scripts/make-spicetify.py;
                                  spicetify config current_theme Gremurin color_scheme gremurin && spicetify apply)
+config/epiphany/                Epiphany (GNOME Web) theme: dark pocket address bar, orange tabs, new-tab page
+                                with the hood band and Gigi peeking, dark error / about / reader pages
+                                (edit user-stylesheet.src.css, then scripts/make-epiphany.py; installed by --gtk)
 config/firefox/chrome/          Firefox theme (userChrome/userContent): hood nav bar, cream address pill,
                                 vertical tabs as a patch with the current tab a yellow sticker, page framed in orange
                                 (scripts/install-firefox.sh [profile] / --uninstall; restart Firefox)
@@ -145,6 +170,13 @@ you `shot out.png`. `scripts/scene-desk.sh` sets up the screenshot above. `stop`
 
 Gigi Murin © COVER Corp. / hololive production; this is an unofficial fan project. The Grem
 is the community's fan mascot. Gluten by Tyler Finck (SIL OFL 1.1).
+
+The `wallpapers/gigi-*.jpg` fan art belongs to its artists (links in
+[`wallpapers/CREDITOS.txt`](wallpapers/CREDITOS.txt)); it's here so the rice works out of the
+box, not under this repo's licence. If you're one of the artists and want a piece removed,
+open an issue and it goes.
+
+The code and configs are MIT ([`LICENSE`](LICENSE)); fan art and hololive material are not covered.
 
 ## Boot: GRUB carousel + Plymouth
 
