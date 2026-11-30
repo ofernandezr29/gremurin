@@ -37,6 +37,7 @@ PAIRS=(
     "assets/grem.png                     $CFG/gremurin/grem.png"
     "assets/grem-eepy.png                $CFG/gremurin/grem-eepy.png"
     "assets/gigi                         $CFG/gremurin/gigi"
+    "assets/iconos                       $CFG/gremurin/iconos"
     "config/kitty/kitty.conf             $CFG/kitty/kitty.conf"
     "config/kitty/gremurin.conf          $CFG/kitty/gremurin.conf"
     "config/alacritty/alacritty.toml     $CFG/alacritty/alacritty.toml"
@@ -129,6 +130,15 @@ if [ $GTK = 1 ]; then
         run cp "$REPO/config/gtk-$v/gtk.css" "$f"
         run rm -f "$CFG/gtk-$v/gremurin.css"
     done
+    # Epiphany (GNOME Web): its own pages (new tab, errors, about:) via the user stylesheet
+    # (build it with scripts/make-epiphany.py); the browser UI itself follows gtk-4.0/gtk.css
+    if command -v epiphany >/dev/null; then
+        d="${XDG_DATA_HOME:-$HOME/.local/share}/epiphany"
+        run mkdir -p "$d"
+        run cp "$REPO/config/epiphany/user-stylesheet.css" "$d/user-stylesheet.css"
+        run gsettings set org.gnome.Epiphany.web:/org/gnome/epiphany/web/ enable-user-css true
+        run gsettings set org.gnome.Epiphany.reader color-scheme dark
+    fi
 fi
 
 say "done! log out and pick Hyprland, or run:  hyprctl reload  then  qs -c gremurin -d"

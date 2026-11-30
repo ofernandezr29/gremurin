@@ -64,7 +64,7 @@ PanelWindow {
     function gib(kb) { const g = kb / 1048576; return g >= 100 ? Math.round(g) + "G" : g.toFixed(1) + "G" }
     Process {
         id: sysProc
-        command: ["sh", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; "
+        command: ["sh", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable|GPUReclaim):' /proc/meminfo; "
                   + "df -kP / /home 2>/dev/null | tail -n +2; "
                   + "t=$(grep -l x86_pkg_temp /sys/class/thermal/thermal_zone*/type 2>/dev/null | head -1); "
                   + "[ -n \"$t\" ] && echo temp $(cat ${t%type}temp)"]
@@ -87,9 +87,12 @@ PanelWindow {
                            detail: temp >= 0 ? temp + "°C" : Math.round(cpu * 100) + "%" })
                 // ram
                 const mt = Number((L.find(l => l.startsWith("MemTotal")) || "0 0").split(/\s+/)[1])
+                // GPUReclaim: pages the GPU driver keeps pooled but hands back under
+                // pressure; MemAvailable doesn't count them, so add them as available
                 const ma = Number((L.find(l => l.startsWith("MemAvailable")) || "0 0").split(/\s+/)[1])
+                         + Number((L.find(l => l.startsWith("GPUReclaim")) || "0 0").split(/\s+/)[1])
                 if (mt > 0) {
-                    const used = mt - ma
+                    const used = Math.max(0, mt - ma)
                     out.push({ icon: "\u{f035b}", value: used / mt, label: Math.round(used / mt * 100) + "%",
                                detail: bar.gib(used) + "/" + bar.gib(mt) })
                 }
@@ -165,6 +168,17 @@ PanelWindow {
         muted: bar.sink && bar.sink.audio ? bar.sink.audio.muted : false
         battery: bar.battery && bar.battery.isLaptopBattery ? bar.battery.percentage : -1
         charging: bar.battery ? (bar.battery.state === UPowerDeviceState.Charging || bar.battery.state === UPowerDeviceState.FullyCharged) : false
+        batState: !bar.battery ? ""
+                : bar.battery.state === UPowerDeviceState.Charging ? "charging"
+                : bar.battery.state === UPowerDeviceState.FullyCharged ? "full"
+                : bar.battery.state === UPowerDeviceState.PendingCharge ? "plugged" : "discharging"
+        batSecs: !bar.battery ? 0 : bar.battery.state === UPowerDeviceState.Charging ? bar.battery.timeToFull : bar.battery.timeToEmpty
+        batRate: bar.battery ? Math.abs(bar.battery.changeRate) : 0
+        // fast = taking in ≥ 0.35 C (≈25 W on the 70 Wh battery); normal USB-C/standard
+        // charging sits well under that
+        fastCharge: !!bar.battery && bar.battery.state === UPowerDeviceState.Charging
+                    && bar.battery.energyCapacity > 0
+                    && Math.abs(bar.battery.changeRate) / bar.battery.energyCapacity >= 0.35
         mediaTitle: bar.player ? (bar.player.trackTitle || bar.player.identity || "") : ""
         mediaPlaying: bar.player ? bar.player.isPlaying : false
         mediaArtist: bar.player ? (bar.player.trackArtist || "") : ""

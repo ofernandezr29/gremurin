@@ -19,6 +19,11 @@ Item {
     property bool muted: false
     property real battery: -1          // 0..1, -1 = no battery
     property bool charging: false
+    // hover details for the battery: "charging" | "discharging" | "full" | "plugged" (not charging)
+    property string batState: ""
+    property real batSecs: 0           // UPower's time to full / to empty, 0 = still estimating
+    property real batRate: 0           // watts in or out
+    property bool fastCharge: false    // charging hard enough to count as fast (set by Bar.qml)
     property string mediaTitle: ""
     property bool mediaPlaying: false
     property string mediaArtist: ""
@@ -92,6 +97,15 @@ Item {
         const lv = Math.round(battery * 10)
         const icons = ["\u{f008e}","\u{f007a}","\u{f007b}","\u{f007c}","\u{f007d}","\u{f007e}","\u{f007f}","\u{f0080}","\u{f0081}","\u{f0082}","\u{f0079}"]
         return icons[Math.max(0, Math.min(10, lv))]
+    }
+    function batDetail() {
+        const t = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m" }
+        const w = batRate > 0.05 ? " · " + batRate.toFixed(batRate < 10 ? 1 : 0) + "W" : ""
+        if (batState === "full") return "cargada"
+        if (batState === "plugged") return "enchufada, sin cargar"
+        if (batSecs <= 0) return (fastCharge ? "carga rápida · " : "") + "calculando…" + w
+        if (batState === "charging") return (fastCharge ? "carga rápida · " : "") + "llena en " + t(batSecs) + w
+        return "quedan " + t(batSecs) + w
     }
     readonly property bool lowBattery: battery >= 0 && battery < 0.2 && !charging
 
@@ -318,8 +332,24 @@ Item {
                 Ico { text: root.volIcon(); color: root.muted ? Theme.rose : Theme.orange2 }
                 Txt { text: root.muted ? "shh" : Math.round(root.volume * 100) + "%"; font.pixelSize: 13; color: Theme.cream }
                 Rectangle { visible: root.battery >= 0; width: 1.5; height: 14; color: Theme.silver; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
-                Ico { visible: root.battery >= 0; text: root.batIcon(); color: root.charging ? Theme.yellow : Theme.orange2 }
-                Txt { visible: root.battery >= 0; text: Math.round(root.battery * 100) + "%"; font.pixelSize: 13; color: Theme.cream }
+                // hovering the battery swaps the % for the time left / to full
+                Row {
+                    visible: root.battery >= 0
+                    spacing: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    HoverHandler { id: batHover }
+                    // fast charge: rose battery with a second yellow bolt tucked against it
+                    Row {
+                        spacing: -3
+                        anchors.verticalCenter: parent.verticalCenter
+                        Ico { text: root.batIcon(); color: root.fastCharge ? Theme.rose : root.charging ? Theme.yellow : Theme.orange2 }
+                        Ico { visible: root.fastCharge; text: "\u{f140b}"; color: Theme.yellow
+                              font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                    }
+                    Txt { text: batHover.hovered ? Math.round(root.battery * 100) + "% · " + root.batDetail()
+                                                 : Math.round(root.battery * 100) + "%"
+                          font.pixelSize: 13; color: Theme.cream }
+                }
             }
         }
         GigiLive {

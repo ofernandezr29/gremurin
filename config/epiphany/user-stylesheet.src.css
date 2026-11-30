@@ -1,0 +1,98 @@
+/* gremurin for Epiphany (GNOME Web) — Epiphany's own pages: new tab (most visited), about:*, errors.
+   SOURCE FILE — scripts/make-epiphany.py turns it into user-stylesheet.css (embeds the hood art).
+   A user stylesheet applies to every site, so everything below is scoped to Epiphany's own pages
+   (html:has(...) of their body/ids); only ::selection is global and sites can still override it. */
+
+::selection { background: #fb9a2c; color: #0d0d10; }
+
+/* only Epiphany's own pages: these id/class pairs come from its about.css / error.html */
+html:is(:has(> body > #overview #most-visited-grid), :has(> body > #overview.overview-empty), :has(#about-app #about-title), html.epiphany-html,
+        :has(> body.error-body #msg-title), :has(> body.incognito-body), :has(.applications-body table),
+        :has(#memory .memory-table)) {
+    --g-bg0: #121315; --g-bg1: #1c1d21; --g-bg2: #2a2b31; --g-bg3: #33353c;
+    --g-cream: #fff4e6; --g-muted: #a8a4a6; --g-ink: #0d0d10; --g-red: #c8172f;
+    --g-orange: #fb9a2c; --g-yellow: #ffcf3f; --g-silver: #c9ccd3;
+    --g-font: "Gluten", "Fredoka", sans-serif;
+    --bg-color: var(--g-bg0) !important;
+    --fg-color: var(--g-cream) !important;
+    --base-color: var(--g-bg2) !important;
+    --text-color: var(--g-cream) !important;
+    --borders: var(--g-ink) !important;
+    --header-color: var(--g-bg3) !important;
+    --header-text-color: var(--g-cream) !important;
+    --row-hover-color: rgba(255, 207, 63, .16) !important;
+    --error-color: #ff4f6d !important;
+    color-scheme: dark !important;
+    background: var(--g-bg0) !important;
+    color: var(--g-cream) !important;
+
+    & * {
+        font-family: var(--g-font) !important;
+    }
+
+    /* ── new tab: hood band with the zipper hem on top, Gigi peeking over the grid ── */
+    &:has(#overview) body::before {
+        content: ""; position: fixed; inset: 0 0 auto 0; height: 64px; z-index: 0;
+        background: url("@HOOD_HEM@") repeat-x left bottom / auto 26px,
+                    linear-gradient(var(--g-bg2), var(--g-bg2)) top / 100% 40px no-repeat;
+        pointer-events: none;
+    }
+    &:has(#overview) body::after {
+        content: ""; position: fixed; top: 6px; left: 18px; width: 104px; height: 44px; z-index: 1;
+        background: url("@HOOD_PATCH@") no-repeat center / contain; pointer-events: none;
+    }
+    #overview { position: relative; z-index: 2; padding-top: 72px; box-sizing: border-box; }
+    #most-visited-grid { position: relative; margin-top: 140px !important; }
+    #most-visited-grid::before {
+        content: ""; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+        width: 300px; height: 144px; margin-bottom: -14px; z-index: 3;
+        background: url("@GIGI_PEEK@") no-repeat center bottom / contain; pointer-events: none;
+    }
+    .overview-thumbnail {
+        background-color: var(--g-bg2) !important;
+        border: 2px solid var(--g-ink) !important; border-radius: 8px !important;
+        box-shadow: inset 0 0 0 2px var(--g-red), 4px 4px 0 var(--g-ink) !important;
+        transition: transform 120ms ease, box-shadow 120ms ease !important;
+    }
+    .overview-item:hover .overview-thumbnail, .overview-item:focus .overview-thumbnail {
+        transform: translate(-2px, -2px) !important;
+        box-shadow: inset 0 0 0 2px var(--g-red), 0 0 0 3px var(--g-orange), 6px 6px 0 var(--g-ink) !important;
+    }
+    /* empty history: Gigi peeks over the welcome text instead of the grey globe */
+    #overview.overview-empty { height: 100vh; padding-top: 40px; }
+    #overview.overview-empty img { display: none !important; }
+    #overview.overview-empty::before {
+        content: ""; display: block; width: 300px; height: 144px; margin-bottom: 4px;
+        background: url("@GIGI_PEEK@") no-repeat center bottom / contain;
+        border-bottom: 3px solid var(--g-ink); pointer-events: none;
+    }
+    #overview.overview-empty h1 { color: var(--g-orange) !important; font-weight: 700; text-shadow: 3px 3px 0 var(--g-ink); }
+    #overview.overview-empty p { color: var(--g-muted) !important; }
+    .overview-title { color: var(--g-cream) !important; font-weight: 600; }
+    .overview-item:hover .overview-title { color: var(--g-yellow) !important; }
+    .overview-close-button, .overview-pin-button {
+        background-color: var(--g-cream) !important; border: 2px solid var(--g-ink) !important;
+        box-shadow: 2px 2px 0 var(--g-ink) !important;
+    }
+    .overview-close-button:hover { background-color: var(--g-red) !important; }
+    .overview-pin-button:hover, .overview-item-pinned .overview-pin-button { background-color: var(--g-yellow) !important; }
+
+    /* ── about:, error and incognito pages ── */
+    .btn, .suggested-action, .destructive-action, button {
+        -webkit-appearance: none !important; appearance: none !important;
+        background: var(--g-bg2) !important; color: var(--g-cream) !important;
+        border: 2px solid var(--g-orange) !important; border-radius: 6px !important;
+        box-shadow: inset 0 0 0 2px var(--g-red), 4px 4px 0 #000 !important; font-weight: 700 !important;
+    }
+    .btn:hover, button:hover { background: var(--g-yellow) !important; color: var(--g-ink) !important; }
+    .suggested-action { background: var(--g-orange) !important; color: var(--g-ink) !important; }
+    .suggested-action:hover { background: var(--g-yellow) !important; }
+    .destructive-action { background: var(--g-red) !important; color: var(--g-cream) !important; }
+    .error-body #msg-title, #about-title, .incognito-body h1 { color: var(--g-orange) !important; }
+    .error-body .msg-icon { filter: sepia(1) saturate(4) hue-rotate(-12deg) !important; }
+    #about-app .dialog, .memory-table, .applications-body table {
+        background: var(--g-bg1) !important; border: 2px solid var(--g-ink) !important; border-radius: 8px !important;
+        box-shadow: inset 0 0 0 2px var(--g-red), 4px 4px 0 var(--g-ink) !important;
+    }
+    a { color: #ffc06a; }
+}

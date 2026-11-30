@@ -7,12 +7,19 @@ import "widgets"
 Scope {
     id: root
 
-    function imageFor(n) {
-        if (n.image) return n.image
-        const i = n.appIcon || ""
-        if (!i) return Qt.resolvedUrl("widgets/gigi-head.png")
-        if (i.startsWith("/") || i.startsWith("file:")) return i.startsWith("/") ? "file://" + i : i
+    // a themed icon name the icon theme doesn't have (notify-send -i battery) used to
+    // reach the Image as image://icon/<name> and draw the missing-texture square;
+    // resolve names here and fall back to gigi's head when nothing matches
+    function iconOrEmpty(i) {
+        if (!i) return ""
+        if (i.startsWith("/")) return "file://" + i
+        if (i.startsWith("file:") || i.startsWith("http")) return i
+        if (i.startsWith("image://icon/")) i = decodeURIComponent(i.slice(13).split("?")[0])
+        else if (i.startsWith("image://")) return i
         return Quickshell.iconPath(i, true)
+    }
+    function imageFor(n) {
+        return iconOrEmpty(n.image) || iconOrEmpty(n.appIcon || "") || Qt.resolvedUrl("widgets/gigi-head.png")
     }
     function actionsFor(n) {
         return (n.actions || []).map(a => ({ text: a.text, invoke: () => a.invoke() }))

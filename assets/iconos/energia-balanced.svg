@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- gremurin power-profile sticker: charcoal patch, red/colour lining, ink edge + hard shadow -->
+  <rect x="14" y="14" width="106" height="106" rx="24" fill="#0d0d10"/>
+  <rect x="8" y="8" width="106" height="106" rx="24" fill="#1c1d21" stroke="#0d0d10" stroke-width="4"/>
+  <rect x="14" y="14" width="94" height="94" rx="19" fill="none" stroke="#c8172f" stroke-width="3" opacity="0.9"/>
+  <path d="M30 22 H92" stroke="#fff4e6" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round" opacity="0.3"/>
+  <g transform="translate(61 60)" stroke="#0d0d10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 -26 V28" />
+    <path d="M-16 30 H16" stroke-width="5"/>
+    <path d="M-30 -16 H30"/>
+    <path d="M-30 -16 L-40 6 M-30 -16 L-20 6 M30 -16 L20 6 M30 -16 L40 6" stroke-width="2.5"/>
+    <path d="M-43 6 A13 9 0 0 0 -17 6 Z" fill="#fb9a2c"/>
+    <path d="M17 6 A13 9 0 0 0 43 6 Z" fill="#fb9a2c"/>
+    <circle cx="0" cy="-27" r="6" fill="#ffcf3f"/>
+  </g>
+</svg>
